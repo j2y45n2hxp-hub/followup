@@ -14,7 +14,14 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: 'FollowUp — Never Lose a Customer Again',
-  description: 'Manage enquiries, track quotations, and turn more conversations into paying customers — all from one simple dashboard.',
+  description: 'Manage enquiries, track quotations, and turn more conversations into paying customers — all from one simple dashboard. Built for service businesses in Oman & GCC.',
+  keywords: ['follow up', 'customer management', 'quotation tracking', 'CRM', 'WhatsApp', 'Oman', 'GCC', 'small business'],
+  openGraph: {
+    title: 'FollowUp — Never Lose a Customer Again',
+    description: 'Stop losing customers because you forgot to follow up. Manage enquiries, track quotations, and close more deals.',
+    type: 'website',
+  },
+  robots: { index: true, follow: true },
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/hooks/use-business'
 import { Card } from '@/components/ui/card'
@@ -8,9 +8,17 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Modal } from '@/components/ui/modal'
 import { Badge } from '@/components/ui/badge'
-import { EmptyState } from '@/components/ui/empty-state'
-import { getInitials, formatDate } from '@/lib/utils'
-import { Users, Plus, Shield, UserPlus, Trash2, Crown } from 'lucide-react'
+import { getInitials, formatDate, validateEmail, sanitizeInput } from '@/lib/utils'
+import { UserPlus, Trash2, Crown, Mail, Clock, X } from 'lucide-react'
+
+interface Invitation {
+  id: string
+  email: string
+  role: string
+  status: string
+  created_at: string
+  expires_at: string
+}
 
 export default function TeamPage() {
   const { business, members, isOwner, refresh } = useBusiness()
@@ -19,14 +27,68 @@ export default function TeamPage() {
   const [inviteRole, setInviteRole] = useState('employee')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [messageType, setMessageType] = useState<'success' | 'error'>('success')
+  const [invitations, setInvitations] = useState<Invitation[]>([])
   const supabase = createClient()
+
+  const loadInvitations = useCallback(async () => {
+    const { data } = await supabase
+      .from('team_invitations')
+      .select('*')
+      .eq('business_id', business.id)
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+    setInvitations((data || []) as Invitation[])
+  }, [business.id, supabase])
+
+  useEffect(() => {
+    loadInvitations()
+  }, [loadInvitations])
 
   async function handleInvite(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
     setMessage('')
-    setMessage('Team invitation system is ready. In production, this sends an email invitation to ' + inviteEmail + '. For now, users can register and be added to the team manually.')
+
+    const email = sanitizeInput(inviteEmail).toLowerCase()
+    if (!validateEmail(email)) {
+      setMessage('Please enter a valid email address')
+      setMessageType('error')
+      setLoading(false)
+      return
+    }
+
+    const existing = invitations.find(i => i.email === email)
+    if (existing) {
+      setMessage('An invitation has already been sent to this email')
+      setMessageType('error')
+      setLoading(false)
+      return
+    }
+
+    const { data: user } = await supabase.auth.getUser()
+    const { error } = await supabase.from('team_invitations').insert({
+      business_id: business.id,
+      email,
+      role: inviteRole,
+      invited_by: user.user!.id,
+    })
+
+    if (error) {
+      setMessage('Failed to send invitation. Please try again.')
+      setMessageType('error')
+    } else {
+      setMessage(`Invitation sent to ${email}. They can join by registering with this email.`)
+      setMessageType('success')
+      setInviteEmail('')
+      loadInvitations()
+    }
     setLoading(false)
+  }
+
+  async function cancelInvitation(id: string) {
+    await supabase.from('team_invitations').delete().eq('id', id)
+    loadInvitations()
   }
 
   async function removeMember(memberId: string) {
@@ -54,7 +116,7 @@ export default function TeamPage() {
           <p className="text-sm text-gray-500">{members.length} team member{members.length !== 1 ? 's' : ''}</p>
         </div>
         {isOwner && (
-          <Button onClick={() => setShowInvite(true)}>
+          <Button onClick={() => { setShowInvite(true); setMessage('') }}>
             <UserPlus className="h-4 w-4" /> Invite Member
           </Button>
         )}
@@ -104,6 +166,39 @@ export default function TeamPage() {
           })}
         </div>
       </Card>
+
+      {isOwner && invitations.length > 0 && (
+        <Card>
+          <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4 flex items-center gap-2">
+            <Mail className="h-4 w-4" /> Pending Invitations
+          </h3>
+          <div className="space-y-3">
+            {invitations.map(inv => (
+              <div key={inv.id} className="flex items-center justify-between rounded-lg border border-gray-100 bg-gray-50 p-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                    <Mail className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">{inv.email}</p>
+                    <p className="text-xs text-gray-500 flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      Invited {formatDate(inv.created_at)} · {inv.role}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => cancelInvitation(inv.id)}
+                  className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                  title="Cancel invitation"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <Card>
         <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Role Permissions</h3>
@@ -164,7 +259,11 @@ export default function TeamPage() {
               <option value="employee">Employee</option>
             </select>
           </div>
-          {message && <div className="rounded-lg bg-blue-50 p-3 text-sm text-blue-700">{message}</div>}
+          {message && (
+            <div className={`rounded-lg p-3 text-sm ${messageType === 'error' ? 'bg-red-50 border border-red-200 text-red-700' : 'bg-green-50 border border-green-200 text-green-700'}`}>
+              {message}
+            </div>
+          )}
           <div className="flex justify-end gap-3 pt-4 border-t">
             <Button type="button" variant="outline" onClick={() => setShowInvite(false)}>Cancel</Button>
             <Button type="submit" loading={loading}>Send Invitation</Button>

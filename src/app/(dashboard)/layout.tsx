@@ -1,13 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BusinessProvider } from '@/components/providers'
 import {
   Bell, LayoutDashboard, Users, FileText, Clock, Kanban,
-  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown
+  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -18,6 +18,7 @@ const NAV_ITEMS = [
   { href: '/follow-ups', label: 'Follow-ups', icon: Clock },
   { href: '/pipeline', label: 'Pipeline', icon: Kanban },
   { href: '/analytics', label: 'Analytics', icon: BarChart3 },
+  { href: '/templates', label: 'Templates', icon: MessageSquare },
   { href: '/team', label: 'Team', icon: UserPlus },
   { href: '/billing', label: 'Billing', icon: CreditCard },
   { href: '/settings', label: 'Settings', icon: Settings },
@@ -92,8 +93,27 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 }
 
 function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
+  const [unreadCount, setUnreadCount] = useState(0)
+  const supabase = createClient()
+
+  useEffect(() => {
+    async function fetchUnread() {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const { count } = await supabase
+        .from('notifications')
+        .select('*', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .eq('read', false)
+      setUnreadCount(count || 0)
+    }
+    fetchUnread()
+    const interval = setInterval(fetchUnread, 30000)
+    return () => clearInterval(interval)
+  }, [supabase])
+
   return (
-    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-6">
+    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
       <button className="lg:hidden" onClick={onMenuClick}>
         <Menu className="h-6 w-6 text-gray-600" />
       </button>
@@ -104,6 +124,11 @@ function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
           className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
         >
           <Bell className="h-5 w-5" />
+          {unreadCount > 0 && (
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white">
+              {unreadCount > 9 ? '9+' : unreadCount}
+            </span>
+          )}
         </Link>
       </div>
     </header>

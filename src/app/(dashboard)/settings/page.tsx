@@ -7,8 +7,8 @@ import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
-import { GCC_COUNTRIES, BUSINESS_CATEGORIES } from '@/lib/utils'
-import { Building2, User, Bell, Shield } from 'lucide-react'
+import { GCC_COUNTRIES, BUSINESS_CATEGORIES, exportToCsv, formatDate } from '@/lib/utils'
+import { Building2, User, Bell, Database, Download, AlertTriangle } from 'lucide-react'
 
 export default function SettingsPage() {
   const { business, profile, isOwner, refresh } = useBusiness()
@@ -56,10 +56,24 @@ export default function SettingsPage() {
     setTimeout(() => setMessage(''), 3000)
   }
 
+  async function exportData(table: string) {
+    setSaving(true)
+    const { data } = await supabase.from(table).select('*').eq('business_id', business.id)
+    if (data && data.length > 0) {
+      exportToCsv(`${table}-${new Date().toISOString().split('T')[0]}.csv`, data)
+      setMessage(`Exported ${data.length} ${table} records`)
+    } else {
+      setMessage(`No ${table} data to export`)
+    }
+    setSaving(false)
+    setTimeout(() => setMessage(''), 3000)
+  }
+
   const tabs = [
     { key: 'business', label: 'Business', icon: <Building2 className="h-4 w-4" /> },
     { key: 'account', label: 'Account', icon: <User className="h-4 w-4" /> },
     { key: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
+    { key: 'data', label: 'Data', icon: <Database className="h-4 w-4" /> },
   ]
 
   return (
@@ -161,6 +175,69 @@ export default function SettingsPage() {
             ))}
           </div>
         </Card>
+      )}
+
+      {tab === 'data' && (
+        <>
+          <Card>
+            <h3 className="text-lg font-semibold text-gray-900 mb-6">Export Data</h3>
+            <p className="text-sm text-gray-500 mb-4">Download your business data as CSV files for backup or migration.</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { table: 'customers', label: 'Customers', desc: 'All customer records' },
+                { table: 'quotations', label: 'Quotations', desc: 'All quotation records' },
+                { table: 'follow_ups', label: 'Follow-ups', desc: 'All follow-up records' },
+                { table: 'activities', label: 'Activity Log', desc: 'All activity history' },
+              ].map(item => (
+                <button
+                  key={item.table}
+                  onClick={() => exportData(item.table)}
+                  disabled={saving}
+                  className="flex items-center gap-3 rounded-lg border border-gray-200 p-4 text-left hover:bg-gray-50 transition-colors disabled:opacity-50"
+                >
+                  <Download className="h-5 w-5 text-gray-400 shrink-0" />
+                  <div>
+                    <p className="text-sm font-medium text-gray-900">{item.label}</p>
+                    <p className="text-xs text-gray-500">{item.desc}</p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </Card>
+
+          {isOwner && (
+            <Card className="border-red-200">
+              <h3 className="text-lg font-semibold text-red-900 mb-2">Danger Zone</h3>
+              <p className="text-sm text-gray-500 mb-4">These actions are irreversible. Please export your data first.</p>
+              <div className="flex items-center gap-3 rounded-lg bg-red-50 p-4">
+                <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
+                <div className="flex-1">
+                  <p className="text-sm font-medium text-red-900">Delete Business Account</p>
+                  <p className="text-xs text-red-600">This will permanently delete all your data including customers, quotations, and follow-ups.</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-red-300 text-red-600 hover:bg-red-100"
+                  onClick={() => {
+                    if (confirm('Are you sure you want to delete your business? This action cannot be undone.')) {
+                      if (confirm('This will permanently delete ALL your data. Type "DELETE" in the next prompt to confirm.')) {
+                        const input = prompt('Type DELETE to confirm:')
+                        if (input === 'DELETE') {
+                          supabase.from('businesses').delete().eq('id', business.id).then(() => {
+                            window.location.href = '/login'
+                          })
+                        }
+                      }
+                    }
+                  }}
+                >
+                  Delete Account
+                </Button>
+              </div>
+            </Card>
+          )}
+        </>
       )}
     </div>
   )

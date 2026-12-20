@@ -33,6 +33,10 @@ interface DueFollowUp {
   customer: { id: string; name: string; phone: string | null } | null
 }
 
+interface Activity {
+  id: string; action: string; description: string | null; created_at: string
+}
+
 export default function DashboardPage() {
   const { business } = useBusiness()
   const [stats, setStats] = useState<DashboardStats>({
@@ -42,6 +46,7 @@ export default function DashboardPage() {
   })
   const [recentCustomers, setRecentCustomers] = useState<RecentCustomer[]>([])
   const [dueFollowUps, setDueFollowUps] = useState<DueFollowUp[]>([])
+  const [activities, setActivities] = useState<Activity[]>([])
   const supabase = createClient()
 
   useEffect(() => {
@@ -60,6 +65,7 @@ export default function DashboardPage() {
         { data: wonQuotes },
         { data: recent },
         { data: followUps },
+        { data: recentActivities },
       ] = await Promise.all([
         supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
         supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id).eq('status', 'new'),
@@ -71,6 +77,7 @@ export default function DashboardPage() {
         supabase.from('quotations').select('amount').eq('business_id', business.id).eq('status', 'accepted'),
         supabase.from('customers').select('id, name, service_requested, status, created_at, phone').eq('business_id', business.id).order('created_at', { ascending: false }).limit(5),
         supabase.from('follow_ups').select('id, description, due_date, category, status, customer:customers(id, name, phone)').eq('business_id', business.id).eq('status', 'pending').lte('due_date', today).order('due_date', { ascending: true }).limit(10),
+        supabase.from('activities').select('id, action, description, created_at').eq('business_id', business.id).order('created_at', { ascending: false }).limit(8),
       ])
 
       setStats({
@@ -85,6 +92,7 @@ export default function DashboardPage() {
       })
       setRecentCustomers((recent || []) as RecentCustomer[])
       setDueFollowUps((followUps || []) as unknown as DueFollowUp[])
+      setActivities((recentActivities || []) as Activity[])
     }
 
     load()
@@ -230,6 +238,40 @@ export default function DashboardPage() {
           </div>
         </Card>
       </div>
+
+      {/* Activity Timeline */}
+      {activities.length > 0 && (
+        <Card>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+          <div className="relative">
+            <div className="absolute left-3 top-0 bottom-0 w-px bg-gray-200" />
+            <div className="space-y-4">
+              {activities.map((a) => {
+                const actionIcons: Record<string, { icon: React.ReactNode; color: string }> = {
+                  customer_created: { icon: <Users className="h-3.5 w-3.5" />, color: 'bg-blue-100 text-blue-600' },
+                  quotation_sent: { icon: <FileText className="h-3.5 w-3.5" />, color: 'bg-purple-100 text-purple-600' },
+                  quotation_accepted: { icon: <CheckCircle2 className="h-3.5 w-3.5" />, color: 'bg-green-100 text-green-600' },
+                  follow_up_completed: { icon: <Clock className="h-3.5 w-3.5" />, color: 'bg-amber-100 text-amber-600' },
+                  customer_won: { icon: <TrendingUp className="h-3.5 w-3.5" />, color: 'bg-green-100 text-green-600' },
+                  whatsapp_sent: { icon: <MessageSquare className="h-3.5 w-3.5" />, color: 'bg-green-100 text-green-600' },
+                }
+                const style = actionIcons[a.action] || { icon: <Clock className="h-3.5 w-3.5" />, color: 'bg-gray-100 text-gray-600' }
+                return (
+                  <div key={a.id} className="relative flex items-start gap-3 pl-1">
+                    <div className={`z-10 flex h-6 w-6 items-center justify-center rounded-full ${style.color}`}>
+                      {style.icon}
+                    </div>
+                    <div className="flex-1 min-w-0 pt-0.5">
+                      <p className="text-sm text-gray-700">{a.description || a.action.replace(/_/g, ' ')}</p>
+                      <p className="text-xs text-gray-400">{getRelativeTime(a.created_at)}</p>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   )
 }

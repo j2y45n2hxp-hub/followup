@@ -10,10 +10,10 @@ import { Card, StatCard } from '@/components/ui/card'
 import { StatusBadge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
-import { sanitizeInput } from '@/lib/utils'
+import { sanitizeInput, exportToCsv } from '@/lib/utils'
 import { formatCurrency, formatDate, generateQuotationNumber } from '@/lib/utils'
 import type { Quotation, Customer } from '@/types/database'
-import { Plus, FileText, Edit, Trash2, DollarSign, CheckCircle2, XCircle, Clock } from 'lucide-react'
+import { Plus, FileText, Edit, Trash2, DollarSign, CheckCircle2, XCircle, Clock, Download } from 'lucide-react'
 
 export default function QuotationsPage() {
   const { business } = useBusiness()
@@ -103,9 +103,38 @@ export default function QuotationsPage() {
           <h1 className="text-2xl font-bold text-gray-900">Quotations</h1>
           <p className="text-sm text-gray-500">{stats.total} quotations</p>
         </div>
-        <Button onClick={() => { setEditing(null); setShowModal(true) }}>
-          <Plus className="h-4 w-4" /> New Quotation
-        </Button>
+        <div className="flex gap-2">
+          {quotations.length > 0 && (
+            <Button variant="outline" onClick={() => exportToCsv(
+              `quotations-${new Date().toISOString().split('T')[0]}.csv`,
+              quotations.map(q => ({
+                number: q.quotation_number,
+                customer: (q as unknown as { customer?: { name: string } }).customer?.name || '',
+                description: q.description || '',
+                amount: q.amount,
+                currency: q.currency,
+                status: q.status,
+                expiration: q.expiration_date || '',
+                created: formatDate(q.created_at),
+              })),
+              [
+                { key: 'number', label: 'Quotation #' },
+                { key: 'customer', label: 'Customer' },
+                { key: 'description', label: 'Description' },
+                { key: 'amount', label: 'Amount' },
+                { key: 'currency', label: 'Currency' },
+                { key: 'status', label: 'Status' },
+                { key: 'expiration', label: 'Expiration Date' },
+                { key: 'created', label: 'Created' },
+              ]
+            )}>
+              <Download className="h-4 w-4" /> Export
+            </Button>
+          )}
+          <Button onClick={() => { setEditing(null); setShowModal(true) }}>
+            <Plus className="h-4 w-4" /> New Quotation
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-4">

@@ -143,6 +143,21 @@ export const CUSTOMER_SOURCES: { value: string; label: string }[] = [
   { value: 'other', label: 'Other' },
 ]
 
+export function sanitizeInput(value: string): string {
+  return value.trim().replace(/<[^>]*>/g, '')
+}
+
+export function validatePhone(phone: string): boolean {
+  if (!phone) return true
+  const cleaned = phone.replace(/[\s\-()]/g, '')
+  return /^\+?[0-9]{7,15}$/.test(cleaned)
+}
+
+export function validateEmail(email: string): boolean {
+  if (!email) return true
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
 export const PIPELINE_STAGES: { value: string; label: string; color: string }[] = [
   { value: 'new', label: 'New', color: '#2563EB' },
   { value: 'contacted', label: 'Contacted', color: '#7C3AED' },

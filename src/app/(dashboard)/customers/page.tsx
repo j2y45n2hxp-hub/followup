@@ -12,7 +12,7 @@ import { StatusBadge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/ui/empty-state'
-import { formatCurrency, formatDate, getWhatsAppUrl, CUSTOMER_SOURCES, getInitials } from '@/lib/utils'
+import { formatCurrency, formatDate, getWhatsAppUrl, CUSTOMER_SOURCES, getInitials, sanitizeInput, validatePhone, validateEmail } from '@/lib/utils'
 import type { Customer } from '@/types/database'
 import {
   Plus, Search, Filter, Users, MessageSquare, Phone,
@@ -50,20 +50,31 @@ export default function CustomersPage() {
     loadCustomers()
   }, [loadCustomers])
 
+  const [formError, setFormError] = useState('')
+
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    setFormError('')
     const form = new FormData(e.currentTarget)
+    const name = sanitizeInput(form.get('name') as string)
+    const phone = sanitizeInput((form.get('phone') as string) || '')
+    const email = sanitizeInput((form.get('email') as string) || '')
+
+    if (!name) { setFormError('Customer name is required'); return }
+    if (phone && !validatePhone(phone)) { setFormError('Invalid phone number format'); return }
+    if (email && !validateEmail(email)) { setFormError('Invalid email format'); return }
+
     const customerData = {
       business_id: business.id,
-      name: form.get('name') as string,
-      phone: (form.get('phone') as string) || null,
-      email: (form.get('email') as string) || null,
-      company: (form.get('company') as string) || null,
-      service_requested: (form.get('service_requested') as string) || null,
+      name,
+      phone: phone || null,
+      email: email || null,
+      company: sanitizeInput((form.get('company') as string) || '') || null,
+      service_requested: sanitizeInput((form.get('service_requested') as string) || '') || null,
       source: form.get('source') as string || 'other',
       status: form.get('status') as string || 'new',
       estimated_value: parseFloat(form.get('estimated_value') as string) || 0,
-      notes: (form.get('notes') as string) || null,
+      notes: sanitizeInput((form.get('notes') as string) || '') || null,
     }
 
     if (editingCustomer) {
@@ -242,11 +253,12 @@ export default function CustomersPage() {
 
       <Modal
         open={showModal}
-        onClose={() => { setShowModal(false); setEditingCustomer(null) }}
+        onClose={() => { setShowModal(false); setEditingCustomer(null); setFormError('') }}
         title={editingCustomer ? 'Edit Customer' : 'Add Customer'}
         size="lg"
       >
         <form onSubmit={handleSave} className="space-y-4">
+          {formError && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">{formError}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input id="name" name="name" label="Full Name" required defaultValue={editingCustomer?.name} placeholder="Ahmed Al-Rashdi" />
             <Input id="phone" name="phone" type="tel" label="Phone" defaultValue={editingCustomer?.phone || ''} placeholder="+968 9XXX XXXX" />

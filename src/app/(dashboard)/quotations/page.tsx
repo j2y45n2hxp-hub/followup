@@ -10,6 +10,7 @@ import { Card, StatCard } from '@/components/ui/card'
 import { StatusBadge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
+import { sanitizeInput } from '@/lib/utils'
 import { formatCurrency, formatDate, generateQuotationNumber } from '@/lib/utils'
 import type { Quotation, Customer } from '@/types/database'
 import { Plus, FileText, Edit, Trash2, DollarSign, CheckCircle2, XCircle, Clock } from 'lucide-react'
@@ -49,15 +50,24 @@ export default function QuotationsPage() {
     totalValue: quotations.reduce((s, q) => s + Number(q.amount), 0),
   }
 
+  const [formError, setFormError] = useState('')
+
   async function handleSave(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    setFormError('')
     const form = new FormData(e.currentTarget)
+    const customerId = form.get('customer_id') as string
+    const amount = parseFloat(form.get('amount') as string) || 0
+
+    if (!customerId) { setFormError('Please select a customer'); return }
+    if (amount <= 0) { setFormError('Amount must be greater than 0'); return }
+
     const data = {
       business_id: business.id,
-      customer_id: form.get('customer_id') as string,
-      quotation_number: (form.get('quotation_number') as string) || generateQuotationNumber(),
-      description: (form.get('description') as string) || null,
-      amount: parseFloat(form.get('amount') as string) || 0,
+      customer_id: customerId,
+      quotation_number: sanitizeInput((form.get('quotation_number') as string) || '') || generateQuotationNumber(),
+      description: sanitizeInput((form.get('description') as string) || '') || null,
+      amount,
       currency: business.currency,
       status: form.get('status') as string || 'draft',
       expiration_date: (form.get('expiration_date') as string) || null,
@@ -180,8 +190,9 @@ export default function QuotationsPage() {
         )}
       </Card>
 
-      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null) }} title={editing ? 'Edit Quotation' : 'New Quotation'} size="lg">
+      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null); setFormError('') }} title={editing ? 'Edit Quotation' : 'New Quotation'} size="lg">
         <form onSubmit={handleSave} className="space-y-4">
+          {formError && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">{formError}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input id="quotation_number" name="quotation_number" label="Quotation Number" defaultValue={editing?.quotation_number || generateQuotationNumber()} />
             <div className="space-y-1.5">

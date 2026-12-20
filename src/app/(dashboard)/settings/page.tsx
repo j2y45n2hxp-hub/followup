@@ -1,0 +1,167 @@
+'use client'
+
+import { useState } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { useBusiness } from '@/hooks/use-business'
+import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select } from '@/components/ui/select'
+import { GCC_COUNTRIES, BUSINESS_CATEGORIES } from '@/lib/utils'
+import { Building2, User, Bell, Shield } from 'lucide-react'
+
+export default function SettingsPage() {
+  const { business, profile, isOwner, refresh } = useBusiness()
+  const [tab, setTab] = useState('business')
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const supabase = createClient()
+
+  async function saveBusiness(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setSaving(true)
+    const form = new FormData(e.currentTarget)
+    const country = GCC_COUNTRIES.find(c => c.code === form.get('country')) || GCC_COUNTRIES[0]
+    await supabase.from('businesses').update({
+      name: form.get('name') as string,
+      category: form.get('category') as string,
+      country: form.get('country') as string,
+      currency: country.currency,
+      timezone: country.timezone,
+      phone: (form.get('phone') as string) || null,
+    }).eq('id', business.id)
+    setMessage('Business settings saved')
+    setSaving(false)
+    refresh()
+    setTimeout(() => setMessage(''), 3000)
+  }
+
+  async function saveProfile(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setSaving(true)
+    const form = new FormData(e.currentTarget)
+    await supabase.from('profiles').update({
+      full_name: form.get('full_name') as string,
+      phone: (form.get('phone') as string) || null,
+    }).eq('id', profile.id)
+
+    const newPassword = form.get('new_password') as string
+    if (newPassword && newPassword.length >= 8) {
+      await supabase.auth.updateUser({ password: newPassword })
+    }
+
+    setMessage('Profile updated')
+    setSaving(false)
+    refresh()
+    setTimeout(() => setMessage(''), 3000)
+  }
+
+  const tabs = [
+    { key: 'business', label: 'Business', icon: <Building2 className="h-4 w-4" /> },
+    { key: 'account', label: 'Account', icon: <User className="h-4 w-4" /> },
+    { key: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
+  ]
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
+        <p className="text-sm text-gray-500">Manage your business and account settings</p>
+      </div>
+
+      {message && (
+        <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</div>
+      )}
+
+      <div className="flex gap-2">
+        {tabs.map(t => (
+          <button
+            key={t.key}
+            onClick={() => setTab(t.key)}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
+              tab === t.key ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+            }`}
+          >
+            {t.icon} {t.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'business' && (
+        <Card>
+          <h3 className="text-lg font-semibold text-gray-900 mb-6">Business Information</h3>
+          <form onSubmit={saveBusiness} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input id="name" name="name" label="Business Name" defaultValue={business.name} required disabled={!isOwner} />
+              <Select
+                id="category"
+                name="category"
+                label="Category"
+                defaultValue={business.category}
+                options={BUSINESS_CATEGORIES.map(c => ({ value: c, label: c }))}
+                disabled={!isOwner}
+              />
+              <Select
+                id="country"
+                name="country"
+                label="Country"
+                defaultValue={business.country}
+                options={GCC_COUNTRIES.map(c => ({ value: c.code, label: `${c.name} (${c.currency})` }))}
+                disabled={!isOwner}
+              />
+              <Input id="phone" name="phone" type="tel" label="Business Phone" defaultValue={business.phone || ''} disabled={!isOwner} />
+            </div>
+            {isOwner && (
+              <div className="pt-4 border-t">
+                <Button type="submit" loading={saving}>Save Changes</Button>
+              </div>
+            )}
+          </form>
+        </Card>
+      )}
+
+      {tab === 'account' && (
+        <Card>
+          <h3 className="text-lg font-semibold text-gray-900 mb-6">Account Settings</h3>
+          <form onSubmit={saveProfile} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Input id="full_name" name="full_name" label="Full Name" defaultValue={profile.full_name} required />
+              <Input id="email" name="email" type="email" label="Email" defaultValue={profile.email} disabled />
+              <Input id="phone" name="phone" type="tel" label="Phone" defaultValue={profile.phone || ''} />
+              <Input id="new_password" name="new_password" type="password" label="New Password" placeholder="Leave blank to keep current" minLength={8} />
+            </div>
+            <div className="pt-4 border-t">
+              <Button type="submit" loading={saving}>Update Profile</Button>
+            </div>
+          </form>
+        </Card>
+      )}
+
+      {tab === 'notifications' && (
+        <Card>
+          <h3 className="text-lg font-semibold text-gray-900 mb-6">Notification Preferences</h3>
+          <div className="space-y-4">
+            {[
+              { label: 'Follow-up reminders', desc: 'Get notified when follow-ups are due', default: true },
+              { label: 'Overdue alerts', desc: 'Alert when follow-ups become overdue', default: true },
+              { label: 'New customer notifications', desc: 'Notify when new customers are added', default: true },
+              { label: 'Quotation expiry alerts', desc: 'Alert before quotations expire', default: true },
+              { label: 'Daily summary', desc: 'Receive a daily summary of activities', default: false },
+            ].map(item => (
+              <div key={item.label} className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{item.label}</p>
+                  <p className="text-xs text-gray-500">{item.desc}</p>
+                </div>
+                <label className="relative inline-flex cursor-pointer items-center">
+                  <input type="checkbox" defaultChecked={item.default} className="peer sr-only" />
+                  <div className="h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white" />
+                </label>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
+    </div>
+  )
+}

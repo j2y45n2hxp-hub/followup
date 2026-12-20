@@ -1,0 +1,235 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { createClient } from '@/lib/supabase/client'
+import { useBusiness } from '@/hooks/use-business'
+import { Card, StatCard } from '@/components/ui/card'
+import { StatusBadge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { formatCurrency, formatDate, getRelativeTime, getWhatsAppUrl } from '@/lib/utils'
+import {
+  Users, FileText, Clock, TrendingUp, AlertTriangle,
+  CheckCircle2, DollarSign, Phone, Plus, ArrowRight, MessageSquare
+} from 'lucide-react'
+
+interface DashboardStats {
+  totalCustomers: number
+  newEnquiries: number
+  pendingQuotations: number
+  followUpsDueToday: number
+  overdueFollowUps: number
+  convertedCustomers: number
+  potentialRevenue: number
+  recoveredRevenue: number
+}
+
+interface RecentCustomer {
+  id: string; name: string; service_requested: string | null; status: string; created_at: string; phone: string | null
+}
+
+interface DueFollowUp {
+  id: string; description: string | null; due_date: string; category: string; status: string
+  customer: { id: string; name: string; phone: string | null } | null
+}
+
+export default function DashboardPage() {
+  const { business } = useBusiness()
+  const [stats, setStats] = useState<DashboardStats>({
+    totalCustomers: 0, newEnquiries: 0, pendingQuotations: 0,
+    followUpsDueToday: 0, overdueFollowUps: 0, convertedCustomers: 0,
+    potentialRevenue: 0, recoveredRevenue: 0,
+  })
+  const [recentCustomers, setRecentCustomers] = useState<RecentCustomer[]>([])
+  const [dueFollowUps, setDueFollowUps] = useState<DueFollowUp[]>([])
+  const supabase = createClient()
+
+  useEffect(() => {
+    if (!business) return
+    const today = new Date().toISOString().split('T')[0]
+
+    async function load() {
+      const [
+        { count: totalCustomers },
+        { count: newEnquiries },
+        { count: pendingQuotations },
+        { count: followUpsDueToday },
+        { count: overdueFollowUps },
+        { count: convertedCustomers },
+        { data: pendingQuotes },
+        { data: wonQuotes },
+        { data: recent },
+        { data: followUps },
+      ] = await Promise.all([
+        supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id),
+        supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id).eq('status', 'new'),
+        supabase.from('quotations').select('*', { count: 'exact', head: true }).eq('business_id', business.id).in('status', ['draft', 'sent']),
+        supabase.from('follow_ups').select('*', { count: 'exact', head: true }).eq('business_id', business.id).eq('status', 'pending').eq('due_date', today),
+        supabase.from('follow_ups').select('*', { count: 'exact', head: true }).eq('business_id', business.id).eq('status', 'pending').lt('due_date', today),
+        supabase.from('customers').select('*', { count: 'exact', head: true }).eq('business_id', business.id).eq('status', 'won'),
+        supabase.from('quotations').select('amount').eq('business_id', business.id).in('status', ['draft', 'sent']),
+        supabase.from('quotations').select('amount').eq('business_id', business.id).eq('status', 'accepted'),
+        supabase.from('customers').select('id, name, service_requested, status, created_at, phone').eq('business_id', business.id).order('created_at', { ascending: false }).limit(5),
+        supabase.from('follow_ups').select('id, description, due_date, category, status, customer:customers(id, name, phone)').eq('business_id', business.id).eq('status', 'pending').lte('due_date', today).order('due_date', { ascending: true }).limit(10),
+      ])
+
+      setStats({
+        totalCustomers: totalCustomers || 0,
+        newEnquiries: newEnquiries || 0,
+        pendingQuotations: pendingQuotations || 0,
+        followUpsDueToday: followUpsDueToday || 0,
+        overdueFollowUps: overdueFollowUps || 0,
+        convertedCustomers: convertedCustomers || 0,
+        potentialRevenue: pendingQuotes?.reduce((sum, q) => sum + Number(q.amount), 0) || 0,
+        recoveredRevenue: wonQuotes?.reduce((sum, q) => sum + Number(q.amount), 0) || 0,
+      })
+      setRecentCustomers((recent || []) as RecentCustomer[])
+      setDueFollowUps((followUps || []) as unknown as DueFollowUp[])
+    }
+
+    load()
+  }, [business, supabase])
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
+          <p className="text-sm text-gray-500">{business.name} — Overview</p>
+        </div>
+        <div className="flex gap-3">
+          <Link href="/customers">
+            <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> Add Customer</Button>
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard title="Total Customers" value={stats.totalCustomers} icon={<Users className="h-5 w-5" />} color="blue" />
+        <StatCard title="Pending Quotations" value={stats.pendingQuotations} icon={<FileText className="h-5 w-5" />} color="amber" />
+        <StatCard
+          title="Follow-ups Due"
+          value={stats.followUpsDueToday + stats.overdueFollowUps}
+          icon={<Clock className="h-5 w-5" />}
+          color={stats.overdueFollowUps > 0 ? 'red' : 'amber'}
+        />
+        <StatCard title="Revenue Won" value={formatCurrency(stats.recoveredRevenue, business.currency)} icon={<TrendingUp className="h-5 w-5" />} color="green" />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Follow-ups Due</h3>
+            <Link href="/follow-ups" className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1">
+              View all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          {dueFollowUps.length === 0 ? (
+            <div className="py-8 text-center text-sm text-gray-500">
+              <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-green-400" />
+              No follow-ups due. You&apos;re all caught up!
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {dueFollowUps.map((fu) => (
+                <div key={fu.id} className="flex items-center justify-between rounded-lg border border-gray-100 p-3">
+                  <div className="flex items-center gap-3">
+                    <div className={`h-2 w-2 rounded-full ${new Date(fu.due_date) < new Date() ? 'bg-red-500' : 'bg-amber-500'}`} />
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{fu.customer?.name || 'Unknown'}</p>
+                      <p className="text-xs text-gray-500">{fu.description || fu.category.replace('_', ' ')}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-gray-400">{getRelativeTime(fu.due_date)}</span>
+                    {fu.customer?.phone && (
+                      <a
+                        href={getWhatsAppUrl(fu.customer.phone)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded-lg bg-green-50 p-1.5 text-green-600 hover:bg-green-100"
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </Card>
+
+        <Card>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-900">Recent Customers</h3>
+            <Link href="/customers" className="text-sm font-medium text-blue-600 hover:text-blue-700 flex items-center gap-1">
+              View all <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          {recentCustomers.length === 0 ? (
+            <div className="py-8 text-center text-sm text-gray-500">
+              <Users className="mx-auto mb-2 h-8 w-8 text-gray-300" />
+              No customers yet. Add your first customer!
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {recentCustomers.map((c) => (
+                <Link key={c.id} href={`/customers/${c.id}`} className="flex items-center justify-between rounded-lg border border-gray-100 p-3 hover:bg-gray-50">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600">
+                      {c.name.split(' ').map(n => n[0]).join('').slice(0, 2)}
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-gray-900">{c.name}</p>
+                      <p className="text-xs text-gray-500">{c.service_requested || 'No service specified'}</p>
+                    </div>
+                  </div>
+                  <StatusBadge status={c.status} />
+                </Link>
+              ))}
+            </div>
+          )}
+        </Card>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Card className="bg-blue-50 border-blue-100">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-blue-100 p-2 text-blue-600"><Users className="h-5 w-5" /></div>
+            <div>
+              <p className="text-sm text-blue-700">New Enquiries</p>
+              <p className="text-2xl font-bold text-blue-900">{stats.newEnquiries}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="bg-green-50 border-green-100">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-green-100 p-2 text-green-600"><CheckCircle2 className="h-5 w-5" /></div>
+            <div>
+              <p className="text-sm text-green-700">Converted</p>
+              <p className="text-2xl font-bold text-green-900">{stats.convertedCustomers}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="bg-amber-50 border-amber-100">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-amber-100 p-2 text-amber-600"><DollarSign className="h-5 w-5" /></div>
+            <div>
+              <p className="text-sm text-amber-700">Potential Revenue</p>
+              <p className="text-2xl font-bold text-amber-900">{formatCurrency(stats.potentialRevenue, business.currency)}</p>
+            </div>
+          </div>
+        </Card>
+        <Card className="bg-red-50 border-red-100">
+          <div className="flex items-center gap-3">
+            <div className="rounded-lg bg-red-100 p-2 text-red-600"><AlertTriangle className="h-5 w-5" /></div>
+            <div>
+              <p className="text-sm text-red-700">Overdue</p>
+              <p className="text-2xl font-bold text-red-900">{stats.overdueFollowUps}</p>
+            </div>
+          </div>
+        </Card>
+      </div>
+    </div>
+  )
+}

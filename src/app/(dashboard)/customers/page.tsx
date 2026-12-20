@@ -16,7 +16,7 @@ import { formatCurrency, formatDate, getWhatsAppUrl, CUSTOMER_SOURCES, getInitia
 import type { Customer } from '@/types/database'
 import {
   Plus, Search, Filter, Users, MessageSquare, Phone,
-  MoreHorizontal, Trash2, Edit, Eye
+  MoreHorizontal, Trash2, Edit, Eye, Download
 } from 'lucide-react'
 
 export default function CustomersPage() {
@@ -89,6 +89,23 @@ export default function CustomersPage() {
     loadCustomers()
   }
 
+  function exportCSV() {
+    const headers = ['Name', 'Phone', 'Email', 'Company', 'Service', 'Status', 'Source', 'Value', 'Added']
+    const rows = customers.map(c => [
+      c.name, c.phone || '', c.email || '', c.company || '',
+      c.service_requested || '', c.status, c.source,
+      c.estimated_value?.toString() || '0', formatDate(c.created_at),
+    ])
+    const csv = [headers, ...rows].map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(',')).join('\n')
+    const blob = new Blob([csv], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `customers-${new Date().toISOString().split('T')[0]}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -96,9 +113,16 @@ export default function CustomersPage() {
           <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
           <p className="text-sm text-gray-500">{customers.length} total customers</p>
         </div>
-        <Button onClick={() => { setEditingCustomer(null); setShowModal(true) }}>
-          <Plus className="h-4 w-4" /> Add Customer
-        </Button>
+        <div className="flex gap-2">
+          {customers.length > 0 && (
+            <Button variant="outline" onClick={exportCSV}>
+              <Download className="h-4 w-4" /> Export
+            </Button>
+          )}
+          <Button onClick={() => { setEditingCustomer(null); setShowModal(true) }}>
+            <Plus className="h-4 w-4" /> Add Customer
+          </Button>
+        </div>
       </div>
 
       <Card padding={false}>

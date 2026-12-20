@@ -1,28 +1,34 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { EmptyState } from '@/components/ui/empty-state'
 import { getRelativeTime } from '@/lib/utils'
 import type { Notification } from '@/types/database'
-import { Bell, Clock, AlertTriangle, Users, FileText, CheckCircle2 } from 'lucide-react'
+import { Bell, Clock, AlertTriangle, Users, FileText, CheckCircle2, Loader2 } from 'lucide-react'
 
 export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<Notification[]>([])
-  const supabase = createClient()
+  const [loading, setLoading] = useState(true)
+  const supabase = useMemo(() => createClient(), [])
 
   const load = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return
-    const { data } = await supabase
-      .from('notifications')
-      .select('*')
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .limit(50)
-    setNotifications((data || []) as Notification[])
+    setLoading(true)
+    try {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      const { data } = await supabase
+        .from('notifications')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(50)
+      setNotifications((data || []) as Notification[])
+    } finally {
+      setLoading(false)
+    }
   }, [supabase])
 
   useEffect(() => { load() }, [load])
@@ -61,7 +67,12 @@ export default function NotificationsPage() {
         )}
       </div>
 
-      {notifications.length === 0 ? (
+      {loading ? (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <span className="ml-2 text-gray-500">Loading notifications...</span>
+        </div>
+      ) : notifications.length === 0 ? (
         <Card>
           <EmptyState
             icon={<Bell className="h-8 w-8" />}

@@ -1,15 +1,16 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState, useCallback, useMemo } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/hooks/use-business'
 import { Card, StatCard } from '@/components/ui/card'
 import { formatCurrency } from '@/lib/utils'
-import { BarChart3, TrendingUp, Users, Target, Clock, DollarSign, CheckCircle2, XCircle } from 'lucide-react'
+import { BarChart3, TrendingUp, Users, Target, Clock, DollarSign, CheckCircle2, XCircle, Loader2 } from 'lucide-react'
 
 export default function AnalyticsPage() {
   const { business } = useBusiness()
   const [period, setPeriod] = useState('30')
+  const [loading, setLoading] = useState(true)
   const [metrics, setMetrics] = useState({
     totalCustomers: 0, newCustomers: 0, wonCustomers: 0, lostCustomers: 0,
     conversionRate: 0, totalQuotations: 0, acceptedQuotations: 0,
@@ -17,9 +18,11 @@ export default function AnalyticsPage() {
     followUpsDone: 0, followUpsPending: 0, followUpRate: 0,
   })
   const [monthlyData, setMonthlyData] = useState<{ month: string; customers: number; revenue: number }[]>([])
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   const load = useCallback(async () => {
+    setLoading(true)
+    try {
     const since = new Date()
     since.setDate(since.getDate() - parseInt(period))
     const sinceStr = since.toISOString()
@@ -69,6 +72,9 @@ export default function AnalyticsPage() {
       followUpsPending: pending,
       followUpRate: done + pending > 0 ? Math.round((done / (done + pending)) * 100) : 0,
     })
+    } finally {
+      setLoading(false)
+    }
   }, [business.id, period, supabase])
 
   useEffect(() => { load() }, [load])
@@ -100,6 +106,14 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
+      {loading && (
+        <div className="flex items-center justify-center py-12">
+          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <span className="ml-2 text-gray-500">Loading analytics...</span>
+        </div>
+      )}
+
+      {!loading && <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard title="Total Revenue" value={formatCurrency(metrics.totalRevenue, business.currency)} icon={<DollarSign className="h-5 w-5" />} color="green" />
         <StatCard title="Conversion Rate" value={`${metrics.conversionRate}%`} icon={<Target className="h-5 w-5" />} color="blue" />
@@ -209,6 +223,7 @@ export default function AnalyticsPage() {
           </div>
         </Card>
       </div>
+      </>}
     </div>
   )
 }

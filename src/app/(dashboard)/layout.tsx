@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BusinessProvider } from '@/components/providers'
 import { QuickActions } from '@/components/quick-actions'
+import { SearchCommand, SearchTrigger } from '@/components/search-command'
 import {
   Bell, LayoutDashboard, Users, FileText, Clock, Kanban,
   BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare
@@ -118,7 +119,9 @@ function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
       <button className="lg:hidden" onClick={onMenuClick}>
         <Menu className="h-6 w-6 text-gray-600" />
       </button>
-      <div className="flex-1" />
+      <div className="flex-1 flex justify-center">
+        <SearchTrigger />
+      </div>
       <div className="flex items-center gap-4">
         <Link
           href="/notifications"
@@ -147,6 +150,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <TopBar onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
           <QuickActions />
+          <SearchCommand />
         </div>
       </div>
     </BusinessProvider>

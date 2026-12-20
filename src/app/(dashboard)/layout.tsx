@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { BusinessProvider } from '@/components/providers'
+import { QuickActions } from '@/components/quick-actions'
 import {
   Bell, LayoutDashboard, Users, FileText, Clock, Kanban,
   BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare
@@ -145,6 +146,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <div className="flex flex-1 flex-col overflow-hidden">
           <TopBar onMenuClick={() => setSidebarOpen(true)} />
           <main className="flex-1 overflow-y-auto p-6">{children}</main>
+          <QuickActions />
         </div>
       </div>
     </BusinessProvider>

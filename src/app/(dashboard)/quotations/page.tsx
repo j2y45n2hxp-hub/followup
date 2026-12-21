@@ -100,8 +100,8 @@ export default function QuotationsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Quotations</h1>
-          <p className="text-sm text-gray-500">{stats.total} quotations</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Quotations</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{stats.total} quotations</p>
         </div>
         <div className="flex gap-2">
           {quotations.length > 0 && (
@@ -147,7 +147,7 @@ export default function QuotationsPage() {
       <Card padding={false}>
         <div className="border-b border-gray-200 p-4">
           <select
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm"
+            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3 py-2 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -172,7 +172,7 @@ export default function QuotationsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+                <tr className="border-b border-gray-200 bg-gray-50 dark:bg-gray-800/50">
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Quotation</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">Customer</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Amount</th>
@@ -181,17 +181,17 @@ export default function QuotationsPage() {
                   <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {quotations.map((q) => (
-                  <tr key={q.id} className="hover:bg-gray-50">
+                  <tr key={q.id} className="hover:bg-gray-50 dark:bg-gray-800/50">
                     <td className="px-4 py-3">
-                      <p className="text-sm font-medium text-gray-900">{q.quotation_number}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{q.quotation_number}</p>
                       <p className="text-xs text-gray-500 truncate max-w-[200px]">{q.description || '—'}</p>
                     </td>
                     <td className="px-4 py-3 text-sm text-gray-600 hidden md:table-cell">
                       {(q.customer as any)?.name || '—'}
                     </td>
-                    <td className="px-4 py-3 text-sm font-medium text-gray-900">{formatCurrency(q.amount, q.currency)}</td>
+                    <td className="px-4 py-3 text-sm font-medium text-gray-900 dark:text-gray-100">{formatCurrency(q.amount, q.currency)}</td>
                     <td className="px-4 py-3"><StatusBadge status={q.status} /></td>
                     <td className="px-4 py-3 text-sm text-gray-500 hidden lg:table-cell">{formatDate(q.created_at)}</td>
                     <td className="px-4 py-3">
@@ -203,12 +203,12 @@ export default function QuotationsPage() {
                         )}
                         {q.status === 'sent' && (
                           <>
-                            <button onClick={() => updateStatus(q.id, 'accepted')} className="rounded-lg px-2 py-1 text-xs font-medium text-green-600 hover:bg-green-50">Accept</button>
+                            <button onClick={() => updateStatus(q.id, 'accepted')} className="rounded-lg px-2 py-1 text-xs font-medium text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20">Accept</button>
                             <button onClick={() => updateStatus(q.id, 'rejected')} className="rounded-lg px-2 py-1 text-xs font-medium text-red-600 hover:bg-red-50">Reject</button>
                           </>
                         )}
-                        <button onClick={() => { setEditing(q); setShowModal(true) }} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100"><Edit className="h-4 w-4" /></button>
-                        <button onClick={() => handleDelete(q.id)} className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
+                        <button onClick={() => { setEditing(q); setShowModal(true) }} className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700"><Edit className="h-4 w-4" /></button>
+                        <button onClick={() => handleDelete(q.id)} className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600"><Trash2 className="h-4 w-4" /></button>
                       </div>
                     </td>
                   </tr>
@@ -221,20 +221,20 @@ export default function QuotationsPage() {
 
       <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null); setFormError('') }} title={editing ? 'Edit Quotation' : 'New Quotation'} size="lg">
         <form onSubmit={handleSave} className="space-y-4">
-          {formError && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">{formError}</div>}
+          {formError && <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 p-3 text-sm text-red-700 dark:text-red-400">{formError}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input id="quotation_number" name="quotation_number" label="Quotation Number" defaultValue={editing?.quotation_number || generateQuotationNumber()} />
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700">Customer</label>
-              <select name="customer_id" defaultValue={editing?.customer_id || ''} required className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
+              <select name="customer_id" defaultValue={editing?.customer_id || ''} required className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm">
                 <option value="">Select customer</option>
                 {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <Input id="amount" name="amount" type="number" label={`Amount (${business.currency})`} defaultValue={editing?.amount || ''} required step="0.001" />
             <div className="space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700">Status</label>
-              <select name="status" defaultValue={editing?.status || 'draft'} className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
+              <select name="status" defaultValue={editing?.status || 'draft'} className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm">
                 <option value="draft">Draft</option>
                 <option value="sent">Sent</option>
                 <option value="accepted">Accepted</option>
@@ -245,7 +245,7 @@ export default function QuotationsPage() {
             <Input id="expiration_date" name="expiration_date" type="date" label="Expiration Date" defaultValue={editing?.expiration_date?.split('T')[0] || ''} />
           </div>
           <Textarea id="description" name="description" label="Description" defaultValue={editing?.description || ''} rows={3} placeholder="Describe the quotation..." />
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
             <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditing(null) }}>Cancel</Button>
             <Button type="submit">{editing ? 'Save' : 'Create Quotation'}</Button>
           </div>

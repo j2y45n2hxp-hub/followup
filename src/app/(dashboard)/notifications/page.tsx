@@ -59,8 +59,8 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-          <p className="text-sm text-gray-500">{unread} unread</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Notifications</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{unread} unread</p>
         </div>
         {unread > 0 && (
           <Button variant="outline" size="sm" onClick={markAllRead}>Mark all read</Button>
@@ -70,7 +70,7 @@ export default function NotificationsPage() {
       {loading ? (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <span className="ml-2 text-gray-500">Loading notifications...</span>
+          <span className="ml-2 text-gray-500 dark:text-gray-400">Loading notifications...</span>
         </div>
       ) : notifications.length === 0 ? (
         <Card>
@@ -89,11 +89,11 @@ export default function NotificationsPage() {
               padding={false}
             >
               <button className="flex w-full items-start gap-4 p-4 text-left" onClick={() => markRead(n.id)}>
-                <div className="mt-0.5 shrink-0">{icons[n.type] || <Bell className="h-5 w-5 text-gray-400" />}</div>
+                <div className="mt-0.5 shrink-0">{icons[n.type] || <Bell className="h-5 w-5 text-gray-400 dark:text-gray-500" />}</div>
                 <div className="flex-1 min-w-0">
-                  <p className={`text-sm ${!n.read ? 'font-semibold text-gray-900' : 'text-gray-700'}`}>{n.title}</p>
-                  <p className="mt-0.5 text-sm text-gray-500">{n.message}</p>
-                  <p className="mt-1 text-xs text-gray-400">{getRelativeTime(n.created_at)}</p>
+                  <p className={`text-sm ${!n.read ? 'font-semibold text-gray-900 dark:text-gray-100' : 'text-gray-700 dark:text-gray-300'}`}>{n.title}</p>
+                  <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">{n.message}</p>
+                  <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">{getRelativeTime(n.created_at)}</p>
                 </div>
                 {!n.read && <div className="mt-2 h-2 w-2 shrink-0 rounded-full bg-blue-600" />}
               </button>

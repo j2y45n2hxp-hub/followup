@@ -33,28 +33,28 @@ export default function BillingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Billing</h1>
-        <p className="text-sm text-gray-500">Manage your subscription and billing</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Billing</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Manage your subscription and billing</p>
       </div>
 
       <Card>
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900">Current Plan</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Current Plan</h3>
             <div className="mt-2 flex items-center gap-3">
-              <span className="text-3xl font-bold text-gray-900">{planInfo.name}</span>
+              <span className="text-3xl font-bold text-gray-900 dark:text-gray-100">{planInfo.name}</span>
               <StatusBadge status={subscription?.status || 'trialing'} />
             </div>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {planInfo.price} OMR/month · {planInfo.customerLimit === -1 ? 'Unlimited' : planInfo.customerLimit} customers
             </p>
             {subscription && (
-              <p className="mt-2 text-xs text-gray-400">
+              <p className="mt-2 text-xs text-gray-400 dark:text-gray-500">
                 Current period: {formatDate(subscription.current_period_start)} — {formatDate(subscription.current_period_end)}
               </p>
             )}
           </div>
-          <div className="rounded-lg bg-blue-50 p-3 text-blue-600">
+          <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-blue-600">
             <CreditCard className="h-6 w-6" />
           </div>
         </div>
@@ -66,14 +66,14 @@ export default function BillingPage() {
           return (
             <Card key={key} className={isCurrent ? 'border-blue-600 ring-1 ring-blue-600' : ''}>
               {isCurrent && <div className="mb-4 text-xs font-semibold text-blue-600 uppercase">Current Plan</div>}
-              <h3 className="text-lg font-semibold text-gray-900">{plan.name}</h3>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{plan.name}</h3>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-3xl font-bold">{plan.price}</span>
-                <span className="text-gray-500">OMR/month</span>
+                <span className="text-gray-500 dark:text-gray-400">OMR/month</span>
               </div>
               <ul className="mt-6 space-y-2">
                 {plan.features.map(f => (
-                  <li key={f} className="flex items-center gap-2 text-sm text-gray-600">
+                  <li key={f} className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                     <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0" />
                     {f}
                   </li>
@@ -90,7 +90,7 @@ export default function BillingPage() {
                 </Button>
               )}
               {isCurrent && (
-                <div className="mt-6 rounded-lg bg-blue-50 p-3 text-center text-sm text-blue-700">
+                <div className="mt-6 rounded-lg bg-blue-50 dark:bg-blue-900/20 p-3 text-center text-sm text-blue-700 dark:text-blue-400">
                   This is your current plan
                 </div>
               )}
@@ -101,7 +101,7 @@ export default function BillingPage() {
 
       <Card>
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Payment Setup</h3>
-        <div className="rounded-lg bg-amber-50 border border-amber-200 p-4 text-sm text-amber-800">
+        <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 p-4 text-sm text-amber-800">
           <p className="font-medium">Payment integration ready for configuration</p>
           <p className="mt-1">The billing system is built and ready. Connect a payment provider that supports your business jurisdiction (Oman/GCC) to accept live payments. Plans can be switched in the meantime for testing.</p>
         </div>

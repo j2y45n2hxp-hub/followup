@@ -122,7 +122,7 @@ export default function OnboardingPage() {
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
           <Bell className="h-5 w-5 text-white" />
         </div>
-        <span className="text-2xl font-bold text-gray-900">FollowUp</span>
+        <span className="text-2xl font-bold text-gray-900 dark:text-gray-100">FollowUp</span>
       </div>
 
       <div className="w-full max-w-lg">
@@ -130,7 +130,7 @@ export default function OnboardingPage() {
           {STEPS.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
               <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
-                i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500'
+                i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500 dark:text-gray-400'
               }`}>
                 {i + 1}
               </div>
@@ -142,9 +142,9 @@ export default function OnboardingPage() {
         </div>
 
         <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
-          <h2 className="text-xl font-semibold text-gray-900">{STEPS[step].title}</h2>
+          <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{STEPS[step].title}</h2>
 
-          {error && <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+          {error && <div className="mt-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
 
           <div className="mt-6 space-y-4">
             {step === 0 && (
@@ -186,12 +186,12 @@ export default function OnboardingPage() {
                     onClick={() => update('employee_count', size.replace(/[^0-9]/g, '') || '1')}
                     className={`rounded-xl border-2 p-4 text-center transition-colors ${
                       data.employee_count === (size.replace(/[^0-9]/g, '') || '1')
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
                     <div className="text-lg font-semibold">{size}</div>
-                    <div className="text-xs text-gray-500">employees</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">employees</div>
                   </button>
                 ))}
               </div>
@@ -205,7 +205,7 @@ export default function OnboardingPage() {
                     onClick={() => update('objective', obj)}
                     className={`flex w-full items-center gap-3 rounded-xl border-2 p-4 text-left transition-colors ${
                       data.objective === obj
-                        ? 'border-blue-600 bg-blue-50 text-blue-700'
+                        ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
                         : 'border-gray-200 hover:border-gray-300'
                     }`}
                   >
@@ -214,7 +214,7 @@ export default function OnboardingPage() {
                     }`}>
                       {data.objective === obj && (
                         <div className="flex h-full items-center justify-center">
-                          <div className="h-1.5 w-1.5 rounded-full bg-white" />
+                          <div className="h-1.5 w-1.5 rounded-full bg-white dark:bg-gray-800" />
                         </div>
                       )}
                     </div>

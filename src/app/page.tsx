@@ -29,13 +29,13 @@ function Navbar() {
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
             <Bell className="h-4 w-4 text-white" />
           </div>
-          <span className="text-xl font-bold text-gray-900">FollowUp</span>
+          <span className="text-xl font-bold text-gray-900 dark:text-gray-100">FollowUp</span>
         </Link>
         <div className="hidden items-center gap-8 md:flex">
-          <a href="#features" className="text-sm font-medium text-gray-600 hover:text-gray-900">Features</a>
-          <a href="#how-it-works" className="text-sm font-medium text-gray-600 hover:text-gray-900">How It Works</a>
-          <a href="#pricing" className="text-sm font-medium text-gray-600 hover:text-gray-900">Pricing</a>
-          <a href="#faq" className="text-sm font-medium text-gray-600 hover:text-gray-900">FAQ</a>
+          <a href="#features" className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-100">Features</a>
+          <a href="#how-it-works" className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-100">How It Works</a>
+          <a href="#pricing" className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-100">Pricing</a>
+          <a href="#faq" className="text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-100">FAQ</a>
         </div>
         <div className="hidden items-center gap-3 md:flex">
           <Link href="/login">
@@ -52,10 +52,10 @@ function Navbar() {
       {open && (
         <div className="border-t border-gray-100 bg-white px-6 py-4 md:hidden">
           <div className="flex flex-col gap-4">
-            <a href="#features" className="text-sm font-medium text-gray-600" onClick={() => setOpen(false)}>Features</a>
-            <a href="#how-it-works" className="text-sm font-medium text-gray-600" onClick={() => setOpen(false)}>How It Works</a>
-            <a href="#pricing" className="text-sm font-medium text-gray-600" onClick={() => setOpen(false)}>Pricing</a>
-            <a href="#faq" className="text-sm font-medium text-gray-600" onClick={() => setOpen(false)}>FAQ</a>
+            <a href="#features" className="text-sm font-medium text-gray-600 dark:text-gray-400" onClick={() => setOpen(false)}>Features</a>
+            <a href="#how-it-works" className="text-sm font-medium text-gray-600 dark:text-gray-400" onClick={() => setOpen(false)}>How It Works</a>
+            <a href="#pricing" className="text-sm font-medium text-gray-600 dark:text-gray-400" onClick={() => setOpen(false)}>Pricing</a>
+            <a href="#faq" className="text-sm font-medium text-gray-600 dark:text-gray-400" onClick={() => setOpen(false)}>FAQ</a>
             <div className="flex gap-3 pt-2">
               <Link href="/login" className="flex-1"><Button variant="outline" className="w-full">Log In</Button></Link>
               <Link href="/register" className="flex-1"><Button className="w-full">Start Free</Button></Link>
@@ -75,7 +75,7 @@ function HeroSection() {
       </div>
       <div className="mx-auto max-w-7xl px-6">
         <motion.div className="mx-auto max-w-3xl text-center" initial="hidden" animate="visible" variants={stagger}>
-          <motion.div variants={fadeUp} className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-1.5 text-sm font-medium text-blue-700">
+          <motion.div variants={fadeUp} className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 dark:bg-blue-900/20 px-4 py-1.5 text-sm font-medium text-blue-700 dark:text-blue-400">
             <Zap className="h-4 w-4" /> Built for service businesses in Oman &amp; GCC
           </motion.div>
           <motion.h1 variants={fadeUp} className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl md:text-6xl">
@@ -93,7 +93,7 @@ function HeroSection() {
               <Button variant="outline" size="lg" className="text-base px-8">See How It Works</Button>
             </a>
           </motion.div>
-          <motion.p variants={fadeUp} className="mt-4 text-sm text-gray-500">
+          <motion.p variants={fadeUp} className="mt-4 text-sm text-gray-500 dark:text-gray-400">
             No credit card required · Free for up to 50 customers
           </motion.p>
         </motion.div>
@@ -107,7 +107,7 @@ function HeroSection() {
                   <div className="h-3 w-3 rounded-full bg-amber-400" />
                   <div className="h-3 w-3 rounded-full bg-green-400" />
                 </div>
-                <div className="flex-1 rounded-lg bg-white px-4 py-1.5 text-center text-xs text-gray-400">
+                <div className="flex-1 rounded-lg bg-white px-4 py-1.5 text-center text-xs text-gray-400 dark:text-gray-500">
                   app.followup.om/dashboard
                 </div>
               </div>
@@ -121,14 +121,14 @@ function HeroSection() {
                   <div key={stat.label} className="rounded-lg bg-white p-4 shadow-sm">
                     <div className="flex items-center gap-2">
                       <div className={`rounded-md p-1.5 ${stat.color}`}>{stat.icon}</div>
-                      <span className="text-xs text-gray-500">{stat.label}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</span>
                     </div>
-                    <p className="mt-2 text-xl font-bold text-gray-900">{stat.value}</p>
+                    <p className="mt-2 text-xl font-bold text-gray-900 dark:text-gray-100">{stat.value}</p>
                   </div>
                 ))}
               </div>
               <div className="mt-4 rounded-lg bg-white p-4 shadow-sm">
-                <div className="mb-3 text-sm font-medium text-gray-700">Recent Follow-ups</div>
+                <div className="mb-3 text-sm font-medium text-gray-700 dark:text-gray-300">Recent Follow-ups</div>
                 {[
                   { name: 'Ahmed Al-Rashdi', service: 'AC Maintenance', status: 'Overdue', statusColor: 'text-red-600 bg-red-50', time: '2 days ago' },
                   { name: 'Mohammed Al-Balushi', service: 'Car Repair', status: 'Due Today', statusColor: 'text-amber-600 bg-amber-50', time: 'Today, 2:00 PM' },
@@ -136,17 +136,17 @@ function HeroSection() {
                 ].map((item) => (
                   <div key={item.name} className="flex items-center justify-between border-t border-gray-100 py-3 first:border-0 first:pt-0">
                     <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600">
+                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600 dark:text-gray-400">
                         {item.name.split(' ').map(n => n[0]).join('')}
                       </div>
                       <div>
-                        <p className="text-sm font-medium text-gray-900">{item.name}</p>
-                        <p className="text-xs text-gray-500">{item.service}</p>
+                        <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{item.name}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{item.service}</p>
                       </div>
                     </div>
                     <div className="text-right">
                       <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${item.statusColor}`}>{item.status}</span>
-                      <p className="mt-1 text-xs text-gray-400">{item.time}</p>
+                      <p className="mt-1 text-xs text-gray-400 dark:text-gray-500">{item.time}</p>
                     </div>
                   </div>
                 ))}
@@ -167,7 +167,7 @@ function ProblemSection() {
           <motion.h2 variants={fadeUp} className="text-3xl font-bold text-white sm:text-4xl">
             Every day, businesses lose customers they already had
           </motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-400">
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-400 dark:text-gray-500">
             A customer asks for a price. You send a quotation. They say &quot;I&apos;ll think about it.&quot; You get busy. They go somewhere else.
           </motion.p>
         </motion.div>
@@ -180,8 +180,8 @@ function ProblemSection() {
             <motion.div key={item.stat} variants={fadeUp} className="rounded-xl border border-gray-800 bg-gray-800/50 p-6">
               <div className="mb-4 inline-flex rounded-lg bg-blue-600/10 p-2.5 text-blue-400">{item.icon}</div>
               <p className="text-3xl font-bold text-white">{item.stat}</p>
-              <p className="mt-1 font-medium text-gray-300">{item.desc}</p>
-              <p className="mt-3 text-sm text-gray-500">{item.detail}</p>
+              <p className="mt-1 font-medium text-gray-300 dark:text-gray-600">{item.desc}</p>
+              <p className="mt-3 text-sm text-gray-500 dark:text-gray-400">{item.detail}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -205,13 +205,13 @@ function FeaturesSection() {
       <div className="mx-auto max-w-7xl px-6">
         <motion.div className="mx-auto max-w-2xl text-center" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           <motion.h2 variants={fadeUp} className="text-3xl font-bold text-gray-900 sm:text-4xl">Everything you need to close more deals</motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600">Simple, powerful tools designed for service businesses that sell through WhatsApp and phone calls.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600 dark:text-gray-400">Simple, powerful tools designed for service businesses that sell through WhatsApp and phone calls.</motion.p>
         </motion.div>
         <motion.div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           {features.map((f) => (
             <motion.div key={f.title} variants={fadeUp} className="group rounded-xl border border-gray-200 bg-white p-6 transition-shadow hover:shadow-lg">
-              <div className="mb-4 inline-flex rounded-lg bg-blue-50 p-2.5 text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">{f.icon}</div>
-              <h3 className="text-lg font-semibold text-gray-900">{f.title}</h3>
+              <div className="mb-4 inline-flex rounded-lg bg-blue-50 dark:bg-blue-900/20 p-2.5 text-blue-600 transition-colors group-hover:bg-blue-600 group-hover:text-white">{f.icon}</div>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{f.title}</h3>
               <p className="mt-2 text-sm text-gray-600 leading-relaxed">{f.desc}</p>
             </motion.div>
           ))}
@@ -234,15 +234,15 @@ function HowItWorksSection() {
       <div className="mx-auto max-w-7xl px-6">
         <motion.div className="mx-auto max-w-2xl text-center" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           <motion.h2 variants={fadeUp} className="text-3xl font-bold text-gray-900 sm:text-4xl">Start recovering lost sales in minutes</motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600">No complex setup. No training needed. Just add customers and let FollowUp do the rest.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600 dark:text-gray-400">No complex setup. No training needed. Just add customers and let FollowUp do the rest.</motion.p>
         </motion.div>
         <motion.div className="mt-16 grid gap-8 md:grid-cols-2 lg:grid-cols-4" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           {steps.map((s) => (
             <motion.div key={s.step} variants={fadeUp} className="relative text-center">
               <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/25">{s.icon}</div>
               <div className="mb-2 text-sm font-bold text-blue-600">STEP {s.step}</div>
-              <h3 className="text-lg font-semibold text-gray-900">{s.title}</h3>
-              <p className="mt-2 text-sm text-gray-600">{s.desc}</p>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{s.title}</h3>
+              <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">{s.desc}</p>
             </motion.div>
           ))}
         </motion.div>
@@ -257,22 +257,22 @@ function PricingSection() {
       <div className="mx-auto max-w-7xl px-6">
         <motion.div className="mx-auto max-w-2xl text-center" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           <motion.h2 variants={fadeUp} className="text-3xl font-bold text-gray-900 sm:text-4xl">Simple, transparent pricing</motion.h2>
-          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600">Start free. Upgrade when you need more. Cancel anytime.</motion.p>
+          <motion.p variants={fadeUp} className="mt-4 text-lg text-gray-600 dark:text-gray-400">Start free. Upgrade when you need more. Cancel anytime.</motion.p>
         </motion.div>
         <motion.div className="mt-16 grid gap-8 md:grid-cols-3" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           {(Object.entries(SUBSCRIPTION_PLANS) as [string, typeof SUBSCRIPTION_PLANS[keyof typeof SUBSCRIPTION_PLANS]][]).map(([key, plan]) => (
-            <motion.div key={key} variants={fadeUp} className={`relative rounded-2xl border p-8 ${key === 'business' ? 'border-blue-600 bg-white shadow-xl shadow-blue-600/10' : 'border-gray-200 bg-white'}`}>
+            <motion.div key={key} variants={fadeUp} className={`relative rounded-2xl border p-8 ${key === 'business' ? 'border-blue-600 bg-white shadow-xl shadow-blue-600/10' : 'border-gray-200 bg-white dark:bg-gray-800'}`}>
               {key === 'business' && (
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 rounded-full bg-blue-600 px-4 py-1 text-sm font-medium text-white">Most Popular</div>
               )}
-              <h3 className="text-lg font-semibold text-gray-900">{plan.name}</h3>
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{plan.name}</h3>
               <div className="mt-4 flex items-baseline gap-1">
-                <span className="text-4xl font-bold text-gray-900">{plan.price}</span>
-                <span className="text-gray-500">OMR/month</span>
+                <span className="text-4xl font-bold text-gray-900 dark:text-gray-100">{plan.price}</span>
+                <span className="text-gray-500 dark:text-gray-400">OMR/month</span>
               </div>
               <ul className="mt-8 space-y-3">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-3 text-sm text-gray-600">
+                  <li key={f} className="flex items-start gap-3 text-sm text-gray-600 dark:text-gray-400">
                     <CheckCircle2 className="h-5 w-5 shrink-0 text-green-500" />
                     {f}
                   </li>
@@ -308,9 +308,9 @@ function FAQSection() {
         </motion.div>
         <motion.div className="mt-12 space-y-3" initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger}>
           {faqs.map((faq, i) => (
-            <motion.div key={i} variants={fadeUp} className="rounded-xl border border-gray-200 bg-white">
+            <motion.div key={i} variants={fadeUp} className="rounded-xl border border-gray-200 bg-white dark:bg-gray-800">
               <button className="flex w-full items-center justify-between px-6 py-4 text-left" onClick={() => setOpenIdx(openIdx === i ? null : i)}>
-                <span className="font-medium text-gray-900">{faq.q}</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">{faq.q}</span>
                 <ChevronDown className={`h-5 w-5 shrink-0 text-gray-400 transition-transform ${openIdx === i ? 'rotate-180' : ''}`} />
               </button>
               {openIdx === i && <div className="px-6 pb-4 text-sm text-gray-600 leading-relaxed">{faq.a}</div>}
@@ -328,13 +328,13 @@ function CTASection() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="rounded-2xl bg-gray-900 px-8 py-16 text-center md:px-16">
           <h2 className="text-3xl font-bold text-white sm:text-4xl">Start recovering lost customers today</h2>
-          <p className="mt-4 text-lg text-gray-400">Join businesses across Oman and the GCC that use FollowUp to close more deals.</p>
+          <p className="mt-4 text-lg text-gray-400 dark:text-gray-500">Join businesses across Oman and the GCC that use FollowUp to close more deals.</p>
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
             <Link href="/register">
-              <Button size="lg" className="bg-white text-gray-900 hover:bg-gray-100 px-8 text-base">Start Free <ArrowRight className="h-5 w-5" /></Button>
+              <Button size="lg" className="bg-white text-gray-900 hover:bg-gray-100 dark:hover:bg-gray-700 px-8 text-base">Start Free <ArrowRight className="h-5 w-5" /></Button>
             </Link>
           </div>
-          <p className="mt-4 text-sm text-gray-500">Free plan available · No credit card required</p>
+          <p className="mt-4 text-sm text-gray-500 dark:text-gray-400">Free plan available · No credit card required</p>
         </div>
       </div>
     </section>
@@ -350,14 +350,14 @@ function Footer() {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
               <Bell className="h-4 w-4 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">FollowUp</span>
+            <span className="text-xl font-bold text-gray-900 dark:text-gray-100">FollowUp</span>
           </div>
-          <div className="flex gap-8 text-sm text-gray-500">
-            <a href="#features" className="hover:text-gray-900">Features</a>
-            <a href="#pricing" className="hover:text-gray-900">Pricing</a>
-            <a href="#faq" className="hover:text-gray-900">FAQ</a>
+          <div className="flex gap-8 text-sm text-gray-500 dark:text-gray-400">
+            <a href="#features" className="hover:text-gray-900 dark:text-gray-100">Features</a>
+            <a href="#pricing" className="hover:text-gray-900 dark:text-gray-100">Pricing</a>
+            <a href="#faq" className="hover:text-gray-900 dark:text-gray-100">FAQ</a>
           </div>
-          <p className="text-sm text-gray-400">&copy; 2026 FollowUp. All rights reserved.</p>
+          <p className="text-sm text-gray-400 dark:text-gray-500">&copy; 2026 FollowUp. All rights reserved.</p>
         </div>
       </div>
     </footer>

@@ -42,9 +42,9 @@ export default function ResetPasswordPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
         </div>
-        <h2 className="mt-4 text-xl font-semibold text-gray-900">Check your email</h2>
-        <p className="mt-2 text-sm text-gray-600">We&apos;ve sent a password reset link to your email address.</p>
-        <Link href="/login" className="mt-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-700">
+        <h2 className="mt-4 text-xl font-semibold text-gray-900 dark:text-gray-100">Check your email</h2>
+        <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">We&apos;ve sent a password reset link to your email address.</p>
+        <Link href="/login" className="mt-6 inline-block text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
           Back to login
         </Link>
       </div>
@@ -53,18 +53,18 @@ export default function ResetPasswordPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900">Reset your password</h1>
-      <p className="mt-2 text-sm text-gray-600">Enter your email and we&apos;ll send you a reset link.</p>
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Reset your password</h1>
+      <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">Enter your email and we&apos;ll send you a reset link.</p>
 
-      {error && <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+      {error && <div className="mt-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
         <Input id="email" name="email" type="email" label="Email" placeholder="ahmed@example.com" required />
         <Button type="submit" className="w-full" size="lg" loading={loading}>Send Reset Link</Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-600">
-        <Link href="/login" className="font-medium text-blue-600 hover:text-blue-700">Back to login</Link>
+      <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
+        <Link href="/login" className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">Back to login</Link>
       </p>
     </div>
   )

@@ -7,9 +7,10 @@ import { createClient } from '@/lib/supabase/client'
 import { BusinessProvider } from '@/components/providers'
 import { QuickActions } from '@/components/quick-actions'
 import { SearchCommand, SearchTrigger } from '@/components/search-command'
+import { useTheme } from '@/components/theme-provider'
 import {
   Bell, LayoutDashboard, Users, FileText, Clock, Kanban,
-  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare
+  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare, Sun, Moon
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
@@ -30,6 +31,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const pathname = usePathname()
   const router = useRouter()
   const supabase = createClient()
+  const { theme, toggle } = useTheme()
 
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -41,18 +43,18 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
     <>
       {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={onClose} />}
       <aside className={cn(
-        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0',
+        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0 dark:border-gray-700 dark:bg-gray-900',
         open ? 'translate-x-0' : '-translate-x-full'
       )}>
-        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-6">
+        <div className="flex h-16 items-center justify-between border-b border-gray-200 px-6 dark:border-gray-700">
           <Link href="/dashboard" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600">
               <Bell className="h-4 w-4 text-white" />
             </div>
-            <span className="text-lg font-bold text-gray-900">FollowUp</span>
+            <span className="text-lg font-bold text-gray-900 dark:text-gray-100">FollowUp</span>
           </Link>
           <button className="lg:hidden" onClick={onClose}>
-            <X className="h-5 w-5 text-gray-500" />
+            <X className="h-5 w-5 text-gray-500 dark:text-gray-400" />
           </button>
         </div>
 
@@ -68,8 +70,8 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                   className={cn(
                     'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
                     isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                      ? 'bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400'
+                      : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200'
                   )}
                 >
                   <item.icon className="h-5 w-5" />
@@ -80,10 +82,17 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         </nav>
 
-        <div className="border-t border-gray-200 p-3">
+        <div className="border-t border-gray-200 p-3 dark:border-gray-700">
+          <button
+            onClick={toggle}
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200"
+          >
+            {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+          </button>
           <button
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200"
           >
             <LogOut className="h-5 w-5" />
             Log Out
@@ -115,9 +124,9 @@ function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
   }, [supabase])
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6">
+    <header className="flex h-16 items-center justify-between border-b border-gray-200 bg-white px-4 sm:px-6 dark:border-gray-700 dark:bg-gray-900">
       <button className="lg:hidden" onClick={onMenuClick}>
-        <Menu className="h-6 w-6 text-gray-600" />
+        <Menu className="h-6 w-6 text-gray-600 dark:text-gray-400" />
       </button>
       <div className="flex-1 flex justify-center">
         <SearchTrigger />
@@ -125,7 +134,7 @@ function TopBar({ onMenuClick }: { onMenuClick: () => void }) {
       <div className="flex items-center gap-4">
         <Link
           href="/notifications"
-          className="relative rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-700"
+          className="relative rounded-lg p-2 text-gray-500 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-700 dark:hover:text-gray-200"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (
@@ -144,7 +153,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   return (
     <BusinessProvider>
-      <div className="flex h-screen bg-gray-50">
+      <div className="flex h-screen bg-gray-50 dark:bg-slate-950">
         <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)} />
         <div className="flex flex-1 flex-col overflow-hidden">
           <TopBar onMenuClick={() => setSidebarOpen(true)} />

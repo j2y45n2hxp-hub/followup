@@ -79,12 +79,12 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">Settings</h1>
-        <p className="text-sm text-gray-500">Manage your business and account settings</p>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Settings</h1>
+        <p className="text-sm text-gray-500 dark:text-gray-400">Manage your business and account settings</p>
       </div>
 
       {message && (
-        <div className="rounded-lg bg-green-50 p-3 text-sm text-green-700">{message}</div>
+        <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-3 text-sm text-green-700 dark:text-green-400">{message}</div>
       )}
 
       <div className="flex gap-2">
@@ -93,7 +93,7 @@ export default function SettingsPage() {
             key={t.key}
             onClick={() => setTab(t.key)}
             className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium ${
-              tab === t.key ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+              tab === t.key ? 'bg-blue-600 text-white' : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 dark:bg-gray-800/50'
             }`}
           >
             {t.icon} {t.label}
@@ -126,7 +126,7 @@ export default function SettingsPage() {
               <Input id="phone" name="phone" type="tel" label="Business Phone" defaultValue={business.phone || ''} disabled={!isOwner} />
             </div>
             {isOwner && (
-              <div className="pt-4 border-t">
+              <div className="pt-4 border-t dark:border-gray-700">
                 <Button type="submit" loading={saving}>Save Changes</Button>
               </div>
             )}
@@ -144,7 +144,7 @@ export default function SettingsPage() {
               <Input id="phone" name="phone" type="tel" label="Phone" defaultValue={profile.phone || ''} />
               <Input id="new_password" name="new_password" type="password" label="New Password" placeholder="Leave blank to keep current" minLength={8} />
             </div>
-            <div className="pt-4 border-t">
+            <div className="pt-4 border-t dark:border-gray-700">
               <Button type="submit" loading={saving}>Update Profile</Button>
             </div>
           </form>
@@ -164,12 +164,12 @@ export default function SettingsPage() {
             ].map(item => (
               <div key={item.label} className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                 <div>
-                  <p className="text-sm font-medium text-gray-900">{item.label}</p>
-                  <p className="text-xs text-gray-500">{item.desc}</p>
+                  <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{item.label}</p>
+                  <p className="text-xs text-gray-500 dark:text-gray-400">{item.desc}</p>
                 </div>
                 <label className="relative inline-flex cursor-pointer items-center">
                   <input type="checkbox" defaultChecked={item.default} className="peer sr-only" />
-                  <div className="h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white" />
+                  <div className="h-6 w-11 rounded-full bg-gray-200 peer-checked:bg-blue-600 peer-focus:ring-4 peer-focus:ring-blue-300 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 dark:border-gray-600 after:bg-white after:transition-all peer-checked:after:translate-x-full peer-checked:after:border-white" />
                 </label>
               </div>
             ))}
@@ -197,8 +197,8 @@ export default function SettingsPage() {
                 >
                   <Download className="h-5 w-5 text-gray-400 shrink-0" />
                   <div>
-                    <p className="text-sm font-medium text-gray-900">{item.label}</p>
-                    <p className="text-xs text-gray-500">{item.desc}</p>
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{item.label}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">{item.desc}</p>
                   </div>
                 </button>
               ))}
@@ -209,10 +209,10 @@ export default function SettingsPage() {
             <Card className="border-red-200">
               <h3 className="text-lg font-semibold text-red-900 mb-2">Danger Zone</h3>
               <p className="text-sm text-gray-500 mb-4">These actions are irreversible. Please export your data first.</p>
-              <div className="flex items-center gap-3 rounded-lg bg-red-50 p-4">
+              <div className="flex items-center gap-3 rounded-lg bg-red-50 dark:bg-red-900/20 p-4">
                 <AlertTriangle className="h-5 w-5 text-red-500 shrink-0" />
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-red-900">Delete Business Account</p>
+                  <p className="text-sm font-medium text-red-900 dark:text-red-200">Delete Business Account</p>
                   <p className="text-xs text-red-600">This will permanently delete all your data including customers, quotations, and follow-ups.</p>
                 </div>
                 <Button

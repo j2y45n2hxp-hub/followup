@@ -39,13 +39,13 @@ export default function LoginPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-gray-900">Welcome back</h1>
-      <p className="mt-2 text-sm text-gray-600">
+      <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Welcome back</h1>
+      <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
         Log in to your FollowUp account.
       </p>
 
       {error && (
-        <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>
+        <div className="mt-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</div>
       )}
 
       <form onSubmit={handleSubmit} className="mt-8 space-y-4">
@@ -53,7 +53,7 @@ export default function LoginPage() {
         <Input id="password" name="password" type="password" label="Password" placeholder="Enter your password" required />
 
         <div className="flex justify-end">
-          <Link href="/reset-password" className="text-sm font-medium text-blue-600 hover:text-blue-700">
+          <Link href="/reset-password" className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">
             Forgot password?
           </Link>
         </div>
@@ -63,9 +63,9 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-gray-600">
+      <p className="mt-6 text-center text-sm text-gray-600 dark:text-gray-400">
         Don&apos;t have an account?{' '}
-        <Link href="/register" className="font-medium text-blue-600 hover:text-blue-700">Sign up</Link>
+        <Link href="/register" className="font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300">Sign up</Link>
       </p>
     </div>
   )

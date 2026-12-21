@@ -17,6 +17,11 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.dark body {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
 ::selection {
   background: #2563EB;
   color: white;

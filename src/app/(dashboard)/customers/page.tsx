@@ -121,8 +121,8 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Customers</h1>
-          <p className="text-sm text-gray-500">{customers.length} total customers</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Customers</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{customers.length} total customers</p>
         </div>
         <div className="flex gap-2">
           {customers.length > 0 && (
@@ -139,17 +139,17 @@ export default function CustomersPage() {
       <Card padding={false}>
         <div className="flex flex-col gap-3 border-b border-gray-200 p-4 sm:flex-row">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
               placeholder="Search customers..."
-              className="w-full rounded-lg border border-gray-300 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+              className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
           </div>
           <select
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm"
+            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3 py-2.5 text-sm"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -162,7 +162,7 @@ export default function CustomersPage() {
             <option value="lost">Lost</option>
           </select>
           <select
-            className="rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm"
+            className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3 py-2.5 text-sm"
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
           >
@@ -187,7 +187,7 @@ export default function CustomersPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-gray-200 bg-gray-50">
+                <tr className="border-b border-gray-200 bg-gray-50 dark:bg-gray-800/50">
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Customer</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden md:table-cell">Service</th>
                   <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase hidden sm:table-cell">Source</th>
@@ -196,17 +196,17 @@ export default function CustomersPage() {
                   <th className="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
                 {customers.map((c) => (
-                  <tr key={c.id} className="hover:bg-gray-50">
+                  <tr key={c.id} className="hover:bg-gray-50 dark:bg-gray-800/50">
                     <td className="px-4 py-3">
                       <Link href={`/customers/${c.id}`} className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xs font-medium text-gray-600 dark:text-gray-400">
                           {getInitials(c.name)}
                         </div>
                         <div>
-                          <p className="text-sm font-medium text-gray-900">{c.name}</p>
-                          <p className="text-xs text-gray-500">{c.phone || c.email || '—'}</p>
+                          <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{c.name}</p>
+                          <p className="text-xs text-gray-500 dark:text-gray-400">{c.phone || c.email || '—'}</p>
                         </div>
                       </Link>
                     </td>
@@ -223,7 +223,7 @@ export default function CustomersPage() {
                             href={getWhatsAppUrl(c.phone)}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="rounded-lg p-1.5 text-green-600 hover:bg-green-50"
+                            className="rounded-lg p-1.5 text-green-600 hover:bg-green-50 dark:hover:bg-green-900/20"
                             title="WhatsApp"
                           >
                             <MessageSquare className="h-4 w-4" />
@@ -231,13 +231,13 @@ export default function CustomersPage() {
                         )}
                         <button
                           onClick={() => { setEditingCustomer(c); setShowModal(true) }}
-                          className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+                          className="rounded-lg p-1.5 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:text-gray-400"
                         >
                           <Edit className="h-4 w-4" />
                         </button>
                         <button
                           onClick={() => handleDelete(c.id)}
-                          className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-600"
+                          className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -258,7 +258,7 @@ export default function CustomersPage() {
         size="lg"
       >
         <form onSubmit={handleSave} className="space-y-4">
-          {formError && <div className="rounded-lg bg-red-50 border border-red-200 p-3 text-sm text-red-700">{formError}</div>}
+          {formError && <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 p-3 text-sm text-red-700 dark:text-red-400">{formError}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
             <Input id="name" name="name" label="Full Name" required defaultValue={editingCustomer?.name} placeholder="Ahmed Al-Rashdi" />
             <Input id="phone" name="phone" type="tel" label="Phone" defaultValue={editingCustomer?.phone || ''} placeholder="+968 9XXX XXXX" />
@@ -275,7 +275,7 @@ export default function CustomersPage() {
             <select
               name="status"
               defaultValue={editingCustomer?.status || 'new'}
-              className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm"
+              className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm"
             >
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
@@ -287,7 +287,7 @@ export default function CustomersPage() {
             <Input id="estimated_value" name="estimated_value" type="number" label="Estimated Value" defaultValue={editingCustomer?.estimated_value || ''} placeholder="0.000" step="0.001" />
           </div>
           <Textarea id="notes" name="notes" label="Notes" defaultValue={editingCustomer?.notes || ''} placeholder="Internal notes..." rows={3} />
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
             <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditingCustomer(null) }}>Cancel</Button>
             <Button type="submit">{editingCustomer ? 'Save Changes' : 'Add Customer'}</Button>
           </div>

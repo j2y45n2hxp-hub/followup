@@ -34,7 +34,7 @@ export function QuickActions() {
       <button
         onClick={() => setOpen(!open)}
         className={`flex h-14 w-14 items-center justify-center rounded-full shadow-lg transition-all ${
-          open ? 'bg-gray-800 rotate-45' : 'bg-blue-600 hover:bg-blue-700'
+          open ? 'bg-gray-800 rotate-45 dark:bg-gray-600' : 'bg-blue-600 hover:bg-blue-700'
         } text-white`}
       >
         {open ? <X className="h-6 w-6" /> : <Plus className="h-6 w-6" />}

@@ -160,8 +160,8 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Analytics</h1>
-          <p className="text-sm text-gray-500">Track your business performance</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analytics</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">Track your business performance</p>
         </div>
         <div className="flex gap-2 items-center">
           <button
@@ -180,7 +180,7 @@ export default function AnalyticsPage() {
               key={p.value}
               onClick={() => setPeriod(p.value)}
               className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                period === p.value ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50'
+                period === p.value ? 'bg-blue-600 text-white' : 'bg-white border border-gray-200 text-gray-600 hover:bg-gray-50 dark:bg-gray-800/50'
               }`}
             >
               {p.label}
@@ -192,7 +192,7 @@ export default function AnalyticsPage() {
       {loading && (
         <div className="flex items-center justify-center py-12">
           <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
-          <span className="ml-2 text-gray-500">Loading analytics...</span>
+          <span className="ml-2 text-gray-500 dark:text-gray-400">Loading analytics...</span>
         </div>
       )}
 
@@ -221,7 +221,7 @@ export default function AnalyticsPage() {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex items-center justify-center py-12 text-sm text-gray-400">No data available</div>
+            <div className="flex items-center justify-center py-12 text-sm text-gray-400 dark:text-gray-500">No data available</div>
           )}
         </Card>
 
@@ -252,7 +252,7 @@ export default function AnalyticsPage() {
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex items-center justify-center py-12 text-sm text-gray-400">No data available</div>
+            <div className="flex items-center justify-center py-12 text-sm text-gray-400 dark:text-gray-500">No data available</div>
           )}
         </Card>
 
@@ -269,9 +269,9 @@ export default function AnalyticsPage() {
               <div key={item.label} className="flex items-center justify-between rounded-lg bg-gray-50 p-3">
                 <div className="flex items-center gap-3">
                   {item.icon}
-                  <span className="text-sm text-gray-600">{item.label}</span>
+                  <span className="text-sm text-gray-600 dark:text-gray-400">{item.label}</span>
                 </div>
-                <span className="text-sm font-semibold text-gray-900">{item.value}</span>
+                <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">{item.value}</span>
               </div>
             ))}
           </div>
@@ -291,19 +291,19 @@ export default function AnalyticsPage() {
                 />
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-2xl font-bold text-gray-900">{metrics.followUpRate}%</span>
-                <span className="text-xs text-gray-500">Completion</span>
+                <span className="text-2xl font-bold text-gray-900 dark:text-gray-100">{metrics.followUpRate}%</span>
+                <span className="text-xs text-gray-500 dark:text-gray-400">Completion</span>
               </div>
             </div>
           </div>
           <div className="mt-4 flex justify-center gap-6 text-sm">
             <div className="text-center">
-              <p className="font-semibold text-gray-900">{metrics.followUpsDone}</p>
-              <p className="text-gray-500">Completed</p>
+              <p className="font-semibold text-gray-900 dark:text-gray-100">{metrics.followUpsDone}</p>
+              <p className="text-gray-500 dark:text-gray-400">Completed</p>
             </div>
             <div className="text-center">
-              <p className="font-semibold text-gray-900">{metrics.followUpsPending}</p>
-              <p className="text-gray-500">Pending</p>
+              <p className="font-semibold text-gray-900 dark:text-gray-100">{metrics.followUpsPending}</p>
+              <p className="text-gray-500 dark:text-gray-400">Pending</p>
             </div>
           </div>
         </Card>
@@ -314,32 +314,32 @@ export default function AnalyticsPage() {
         <h3 className="text-lg font-semibold text-gray-900 mb-4">Key Insights</h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {metrics.conversionRate < 20 && (
-            <div className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+            <div className="rounded-lg bg-amber-50 dark:bg-amber-900/20 p-4 text-sm text-amber-800">
               <p className="font-medium mb-1">Low Conversion Rate</p>
               Your conversion rate is {metrics.conversionRate}%. Regular follow-ups can improve this by up to 35%.
             </div>
           )}
           {metrics.followUpRate < 50 && (
-            <div className="rounded-lg bg-red-50 p-4 text-sm text-red-800">
+            <div className="rounded-lg bg-red-50 dark:bg-red-900/20 p-4 text-sm text-red-800">
               <p className="font-medium mb-1">Follow-ups Need Attention</p>
               Only {metrics.followUpRate}% of follow-ups are completed. Completing more follow-ups directly increases revenue.
             </div>
           )}
           {metrics.totalQuotations > 0 && metrics.acceptedQuotations > 0 && (
-            <div className="rounded-lg bg-blue-50 p-4 text-sm text-blue-800">
+            <div className="rounded-lg bg-blue-50 dark:bg-blue-900/20 p-4 text-sm text-blue-800">
               <p className="font-medium mb-1">Quotation Acceptance</p>
               {Math.round((metrics.acceptedQuotations / metrics.totalQuotations) * 100)}% of quotations are accepted.
               {metrics.acceptedQuotations / metrics.totalQuotations < 0.3 ? ' Try following up on pending quotes.' : ' Good acceptance rate!'}
             </div>
           )}
           {metrics.conversionRate >= 20 && metrics.followUpRate >= 50 && (
-            <div className="rounded-lg bg-green-50 p-4 text-sm text-green-800">
+            <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-4 text-sm text-green-800">
               <p className="font-medium mb-1">Strong Performance</p>
               Conversion rate at {metrics.conversionRate}% and follow-up completion at {metrics.followUpRate}%.
             </div>
           )}
           {metrics.newCustomers > 0 && (
-            <div className="rounded-lg bg-purple-50 p-4 text-sm text-purple-800">
+            <div className="rounded-lg bg-purple-50 dark:bg-purple-900/20 p-4 text-sm text-purple-800">
               <p className="font-medium mb-1">New Leads</p>
               {metrics.newCustomers} new customer{metrics.newCustomers > 1 ? 's' : ''} in the last {period === '365' ? 'year' : `${period} days`}. Contact them to start the sales process.
             </div>

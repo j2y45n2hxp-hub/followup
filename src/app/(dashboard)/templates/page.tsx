@@ -175,8 +175,8 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Message Templates</h1>
-          <p className="text-sm text-gray-500">WhatsApp message templates for quick customer communication</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Message Templates</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">WhatsApp message templates for quick customer communication</p>
         </div>
         <div className="flex gap-2">
           {templates.length === 0 && (
@@ -205,16 +205,16 @@ export default function TemplatesPage() {
             <Card key={t.id} className="flex flex-col">
               <div className="flex items-start justify-between mb-3">
                 <div>
-                  <h3 className="text-sm font-semibold text-gray-900">{t.name}</h3>
+                  <h3 className="text-sm font-semibold text-gray-900 dark:text-gray-100">{t.name}</h3>
                   <Badge variant={categoryColors[t.category] || 'default'} className="mt-1">
                     {TEMPLATE_CATEGORIES.find(c => c.value === t.category)?.label || t.category}
                   </Badge>
                 </div>
                 <div className="flex gap-1">
-                  <button onClick={() => openEdit(t)} className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+                  <button onClick={() => openEdit(t)} className="rounded p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-600 dark:text-gray-400">
                     <Edit className="h-4 w-4" />
                   </button>
-                  <button onClick={() => handleDelete(t.id)} className="rounded p-1 text-gray-400 hover:bg-red-50 hover:text-red-600">
+                  <button onClick={() => handleDelete(t.id)} className="rounded p-1 text-gray-400 hover:bg-red-50 dark:hover:bg-red-900/20 hover:text-red-600">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
@@ -225,7 +225,7 @@ export default function TemplatesPage() {
               {(t.variables?.length ?? 0) > 0 && (
                 <div className="mb-3 flex flex-wrap gap-1">
                   {(t.variables || []).map(v => (
-                    <span key={v} className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500">
+                    <span key={v} className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-500 dark:text-gray-400">
                       {`{{${v}}}`}
                     </span>
                   ))}
@@ -269,11 +269,11 @@ export default function TemplatesPage() {
             required
           />
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Category</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm"
+              className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm"
             >
               {TEMPLATE_CATEGORIES.map(c => (
                 <option key={c.value} value={c.value}>{c.label}</option>
@@ -297,7 +297,7 @@ export default function TemplatesPage() {
                   key={v}
                   type="button"
                   onClick={() => setContent(c => c + `{{${v}}}`)}
-                  className="rounded bg-white border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-blue-50 hover:border-blue-200 hover:text-blue-700"
+                  className="rounded bg-white border border-gray-200 px-2 py-0.5 text-xs text-gray-600 hover:bg-blue-50 dark:bg-blue-900/20 hover:border-blue-200 hover:text-blue-700 dark:text-blue-400"
                 >
                   {`{{${v}}}`}
                 </button>
@@ -305,7 +305,7 @@ export default function TemplatesPage() {
             </div>
           </div>
           {content && (
-            <div className="rounded-lg bg-green-50 p-3">
+            <div className="rounded-lg bg-green-50 dark:bg-green-900/20 p-3">
               <p className="text-xs font-medium text-green-700 mb-1">Preview:</p>
               <p className="text-sm text-green-800">
                 {content
@@ -317,7 +317,7 @@ export default function TemplatesPage() {
               </p>
             </div>
           )}
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
             <Button type="button" variant="outline" onClick={() => setShowModal(false)}>Cancel</Button>
             <Button type="submit" loading={loading}>{editTemplate ? 'Update' : 'Create'} Template</Button>
           </div>

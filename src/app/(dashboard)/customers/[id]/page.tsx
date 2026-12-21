@@ -187,7 +187,7 @@ export default function CustomerDetailPage() {
   }
 
   if (!customer) {
-    return <div className="flex h-64 items-center justify-center text-gray-500">Loading...</div>
+    return <div className="flex h-64 items-center justify-center text-gray-500 dark:text-gray-400">Loading...</div>
   }
 
   const pendingFollowUps = followUps.filter(f => f.status === 'pending')
@@ -197,17 +197,17 @@ export default function CustomerDetailPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-        <button onClick={() => router.back()} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
+        <button onClick={() => router.back()} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-300">
           <ArrowLeft className="h-4 w-4" /> Back
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-blue-700 font-semibold text-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-700 font-semibold text-sm">
               {customer.name.charAt(0).toUpperCase()}
             </div>
             <div>
-              <h1 className="text-xl font-bold text-gray-900">{customer.name}</h1>
-              <p className="text-sm text-gray-500">{customer.service_requested || 'No service specified'}</p>
+              <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">{customer.name}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{customer.service_requested || 'No service specified'}</p>
             </div>
           </div>
         </div>
@@ -215,7 +215,7 @@ export default function CustomerDetailPage() {
           {customer.phone && (
             <Button
               variant="outline"
-              className="bg-green-50 text-green-700 border-green-200 hover:bg-green-100"
+              className="bg-green-50 dark:bg-green-900/20 text-green-700 border-green-200 hover:bg-green-100 dark:hover:bg-green-900/30"
               onClick={openTemplateModal}
             >
               <MessageSquare className="h-4 w-4" /> WhatsApp
@@ -238,20 +238,20 @@ export default function CustomerDetailPage() {
       {/* Quick Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="!p-4">
-          <p className="text-xs text-gray-500">Status</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Status</p>
           <div className="mt-1"><StatusBadge status={customer.status} /></div>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500">Quotations</p>
-          <p className="text-lg font-semibold text-gray-900">{quotations.length}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Quotations</p>
+          <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{quotations.length}</p>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500">Total Value</p>
-          <p className="text-lg font-semibold text-gray-900">{formatCurrency(totalQuotationValue, business?.currency)}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Total Value</p>
+          <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{formatCurrency(totalQuotationValue, business?.currency)}</p>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500">Follow-ups</p>
-          <p className="text-lg font-semibold text-gray-900">{pendingFollowUps.length} pending</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">Follow-ups</p>
+          <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{pendingFollowUps.length} pending</p>
         </Card>
       </div>
 
@@ -266,10 +266,10 @@ export default function CustomerDetailPage() {
                 { icon: <Building2 className="h-4 w-4" />, label: 'Company', value: customer.company },
               ].map(item => (
                 <div key={item.label} className="flex items-start gap-3">
-                  <div className="mt-0.5 text-gray-400">{item.icon}</div>
+                  <div className="mt-0.5 text-gray-400 dark:text-gray-500">{item.icon}</div>
                   <div>
-                    <dt className="text-xs text-gray-500">{item.label}</dt>
-                    <dd className="text-sm text-gray-900">{item.value || '—'}</dd>
+                    <dt className="text-xs text-gray-500 dark:text-gray-400">{item.label}</dt>
+                    <dd className="text-sm text-gray-900 dark:text-gray-100">{item.value || '—'}</dd>
                   </div>
                 </div>
               ))}
@@ -280,20 +280,20 @@ export default function CustomerDetailPage() {
             <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Details</h3>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-500">Status</span>
+                <span className="text-gray-500 dark:text-gray-400">Status</span>
                 <StatusBadge status={customer.status} />
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Source</span>
+                <span className="text-gray-500 dark:text-gray-400">Source</span>
                 <span className="text-gray-900 capitalize">{customer.source.replace('_', ' ')}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Value</span>
-                <span className="font-medium text-gray-900">{formatCurrency(customer.estimated_value, business?.currency)}</span>
+                <span className="text-gray-500 dark:text-gray-400">Value</span>
+                <span className="font-medium text-gray-900 dark:text-gray-100">{formatCurrency(customer.estimated_value, business?.currency)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-gray-500">Added</span>
-                <span className="text-gray-900">{formatDate(customer.created_at)}</span>
+                <span className="text-gray-500 dark:text-gray-400">Added</span>
+                <span className="text-gray-900 dark:text-gray-100">{formatDate(customer.created_at)}</span>
               </div>
             </dl>
           </Card>
@@ -313,17 +313,17 @@ export default function CustomerDetailPage() {
               <Link href="/quotations"><Button variant="ghost" size="sm"><Plus className="h-4 w-4" /> Add</Button></Link>
             </div>
             {quotations.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">No quotations yet</p>
+              <p className="py-4 text-center text-sm text-gray-500 dark:text-gray-400">No quotations yet</p>
             ) : (
               <div className="space-y-2">
                 {quotations.map(q => (
                   <div key={q.id} className="flex items-center justify-between rounded-lg border border-gray-100 p-3">
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{q.quotation_number}</p>
-                      <p className="text-xs text-gray-500">{q.description || 'No description'}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{q.quotation_number}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{q.description || 'No description'}</p>
                     </div>
                     <div className="flex items-center gap-3">
-                      <span className="text-sm font-medium text-gray-900">{formatCurrency(q.amount, q.currency)}</span>
+                      <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{formatCurrency(q.amount, q.currency)}</span>
                       <StatusBadge status={q.status} />
                     </div>
                   </div>
@@ -340,7 +340,7 @@ export default function CustomerDetailPage() {
               </Button>
             </div>
             {followUps.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">No follow-ups scheduled</p>
+              <p className="py-4 text-center text-sm text-gray-500 dark:text-gray-400">No follow-ups scheduled</p>
             ) : (
               <div className="space-y-2">
                 {followUps.map(fu => (
@@ -349,7 +349,7 @@ export default function CustomerDetailPage() {
                       <div className={`h-2 w-2 rounded-full ${fu.status === 'completed' ? 'bg-green-500' : fu.status === 'pending' && new Date(fu.due_date) < new Date() ? 'bg-red-500' : 'bg-amber-500'}`} />
                       <div>
                         <p className="text-sm font-medium text-gray-900 capitalize">{fu.category.replace('_', ' ')}</p>
-                        <p className="text-xs text-gray-500">{fu.description || formatDate(fu.due_date)}</p>
+                        <p className="text-xs text-gray-500 dark:text-gray-400">{fu.description || formatDate(fu.due_date)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2">
@@ -357,7 +357,7 @@ export default function CustomerDetailPage() {
                       {fu.status === 'pending' && (
                         <button
                           onClick={() => completeFollowUp(fu.id)}
-                          className="rounded p-1 text-gray-400 hover:bg-green-50 hover:text-green-600"
+                          className="rounded p-1 text-gray-400 hover:bg-green-50 dark:bg-green-900/20 hover:text-green-600"
                           title="Mark complete"
                         >
                           <CheckCircle2 className="h-4 w-4" />
@@ -373,7 +373,7 @@ export default function CustomerDetailPage() {
           <Card>
             <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Activity History</h3>
             {activities.length === 0 ? (
-              <p className="py-4 text-center text-sm text-gray-500">No activity recorded</p>
+              <p className="py-4 text-center text-sm text-gray-500 dark:text-gray-400">No activity recorded</p>
             ) : (
               <div className="space-y-3">
                 {activities.map(a => (
@@ -385,8 +385,8 @@ export default function CustomerDetailPage() {
                       'bg-gray-300'
                     }`} />
                     <div>
-                      <p className="text-sm text-gray-900">{a.description}</p>
-                      <p className="text-xs text-gray-400">{getRelativeTime(a.created_at)}</p>
+                      <p className="text-sm text-gray-900 dark:text-gray-100">{a.description}</p>
+                      <p className="text-xs text-gray-400 dark:text-gray-500">{getRelativeTime(a.created_at)}</p>
                     </div>
                   </div>
                 ))}
@@ -401,17 +401,17 @@ export default function CustomerDetailPage() {
         <div className="space-y-4">
           {templates.length > 0 && !selectedTemplate && (
             <>
-              <p className="text-sm text-gray-500">Choose a template or write a custom message:</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Choose a template or write a custom message:</p>
               <div className="grid gap-2 max-h-60 overflow-y-auto">
                 {templates.map(t => (
                   <button
                     key={t.id}
                     onClick={() => selectTemplate(t)}
-                    className="flex items-start gap-3 rounded-lg border border-gray-200 p-3 text-left hover:border-blue-300 hover:bg-blue-50 transition-colors"
+                    className="flex items-start gap-3 rounded-lg border border-gray-200 p-3 text-left hover:border-blue-300 hover:bg-blue-50 dark:bg-blue-900/20 transition-colors"
                   >
                     <MessageSquare className="mt-0.5 h-4 w-4 text-green-600 shrink-0" />
                     <div>
-                      <p className="text-sm font-medium text-gray-900">{t.name}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{t.name}</p>
                       <p className="text-xs text-gray-500 line-clamp-2">{fillTemplate(t)}</p>
                     </div>
                   </button>
@@ -420,7 +420,7 @@ export default function CustomerDetailPage() {
               <div className="border-t pt-3">
                 <button
                   onClick={() => { setSelectedTemplate(null); setCustomMessage('') }}
-                  className="text-sm text-blue-600 hover:text-blue-700"
+                  className="text-sm text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                 >
                   Or write a custom message
                 </button>
@@ -433,7 +433,7 @@ export default function CustomerDetailPage() {
               {selectedTemplate && (
                 <div className="flex items-center gap-2">
                   <Badge variant="green">{selectedTemplate.name}</Badge>
-                  <button onClick={() => setSelectedTemplate(null)} className="text-xs text-gray-400 hover:text-gray-600">Change template</button>
+                  <button onClick={() => setSelectedTemplate(null)} className="text-xs text-gray-400 hover:text-gray-600 dark:text-gray-400">Change template</button>
                 </div>
               )}
               <Textarea
@@ -447,7 +447,7 @@ export default function CustomerDetailPage() {
             </>
           )}
 
-          <div className="flex justify-end gap-3 pt-2 border-t">
+          <div className="flex justify-end gap-3 pt-2 border-t dark:border-gray-700">
             <Button variant="outline" onClick={() => setShowTemplateModal(false)}>Cancel</Button>
             <Button
               className="bg-green-600 hover:bg-green-700"
@@ -464,11 +464,11 @@ export default function CustomerDetailPage() {
       <Modal open={showFollowUpModal} onClose={() => setShowFollowUpModal(false)} title="Schedule Follow-up">
         <form onSubmit={createFollowUp} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Category</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
             <select
               value={fuCategory}
               onChange={e => setFuCategory(e.target.value)}
-              className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm"
+              className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm"
             >
               <option value="initial_contact">Initial Contact</option>
               <option value="quotation_follow_up">Quotation Follow-up</option>
@@ -494,7 +494,7 @@ export default function CustomerDetailPage() {
             rows={3}
             placeholder="What needs to be done?"
           />
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
             <Button type="button" variant="outline" onClick={() => setShowFollowUpModal(false)}>Cancel</Button>
             <Button type="submit" loading={saving}>Schedule Follow-up</Button>
           </div>
@@ -509,11 +509,11 @@ export default function CustomerDetailPage() {
           <Input id="edit_email" label="Email" type="email" value={editEmail} onChange={e => setEditEmail(e.target.value)} />
           <Input id="edit_company" label="Company" value={editCompany} onChange={e => setEditCompany(e.target.value)} />
           <div className="space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Status</label>
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
             <select
               value={editStatus}
               onChange={e => setEditStatus(e.target.value)}
-              className="block w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2.5 text-sm"
+              className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm"
             >
               <option value="new">New</option>
               <option value="contacted">Contacted</option>
@@ -524,7 +524,7 @@ export default function CustomerDetailPage() {
             </select>
           </div>
           <Textarea id="edit_notes" label="Notes" value={editNotes} onChange={e => setEditNotes(e.target.value)} rows={3} />
-          <div className="flex justify-end gap-3 pt-4 border-t">
+          <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
             <Button type="button" variant="outline" onClick={() => setShowEditModal(false)}>Cancel</Button>
             <Button type="submit" loading={saving}>Save Changes</Button>
           </div>

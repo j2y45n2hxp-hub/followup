@@ -9,9 +9,11 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { GCC_COUNTRIES, BUSINESS_CATEGORIES, exportToCsv, formatDate } from '@/lib/utils'
 import { Building2, User, Bell, Database, Download, AlertTriangle } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 export default function SettingsPage() {
   const { business, profile, isOwner, refresh } = useBusiness()
+  const { t } = useLocale()
   const [tab, setTab] = useState('business')
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -70,16 +72,16 @@ export default function SettingsPage() {
   }
 
   const tabs = [
-    { key: 'business', label: 'Business', icon: <Building2 className="h-4 w-4" /> },
-    { key: 'account', label: 'Account', icon: <User className="h-4 w-4" /> },
-    { key: 'notifications', label: 'Notifications', icon: <Bell className="h-4 w-4" /> },
-    { key: 'data', label: 'Data', icon: <Database className="h-4 w-4" /> },
+    { key: 'business', label: t('settings.general'), icon: <Building2 className="h-4 w-4" /> },
+    { key: 'account', label: t('settings.general'), icon: <User className="h-4 w-4" /> },
+    { key: 'notifications', label: t('settings.notifications_tab'), icon: <Bell className="h-4 w-4" /> },
+    { key: 'data', label: t('settings.data'), icon: <Database className="h-4 w-4" /> },
   ]
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Settings</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('settings.title')}</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">Manage your business and account settings</p>
       </div>
 
@@ -127,7 +129,7 @@ export default function SettingsPage() {
             </div>
             {isOwner && (
               <div className="pt-4 border-t dark:border-gray-700">
-                <Button type="submit" loading={saving}>Save Changes</Button>
+                <Button type="submit" loading={saving}>{t('common.save')}</Button>
               </div>
             )}
           </form>
@@ -180,7 +182,7 @@ export default function SettingsPage() {
       {tab === 'data' && (
         <>
           <Card>
-            <h3 className="text-lg font-semibold text-gray-900 mb-6">Export Data</h3>
+            <h3 className="text-lg font-semibold text-gray-900 mb-6">{t('settings.export_data')}</h3>
             <p className="text-sm text-gray-500 mb-4">Download your business data as CSV files for backup or migration.</p>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
@@ -232,7 +234,7 @@ export default function SettingsPage() {
                     }
                   }}
                 >
-                  Delete Account
+                  {t('settings.delete_account')}
                 </Button>
               </div>
             </Card>

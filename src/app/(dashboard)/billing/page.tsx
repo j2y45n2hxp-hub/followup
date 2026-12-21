@@ -8,9 +8,11 @@ import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/ui/badge'
 import { formatDate, SUBSCRIPTION_PLANS } from '@/lib/utils'
 import { CreditCard, CheckCircle2, ArrowRight } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 export default function BillingPage() {
   const { business, subscription, isOwner, refresh } = useBusiness()
+  const { t } = useLocale()
   const [upgrading, setUpgrading] = useState(false)
   const supabase = createClient()
 
@@ -33,14 +35,14 @@ export default function BillingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Billing</h1>
+        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('billing.title')}</h1>
         <p className="text-sm text-gray-500 dark:text-gray-400">Manage your subscription and billing</p>
       </div>
 
       <Card>
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Current Plan</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t('billing.current_plan')}</h3>
             <div className="mt-2 flex items-center gap-3">
               <span className="text-3xl font-bold text-gray-900 dark:text-gray-100">{planInfo.name}</span>
               <StatusBadge status={subscription?.status || 'trialing'} />
@@ -65,11 +67,11 @@ export default function BillingPage() {
           const isCurrent = key === currentPlan
           return (
             <Card key={key} className={isCurrent ? 'border-blue-600 ring-1 ring-blue-600' : ''}>
-              {isCurrent && <div className="mb-4 text-xs font-semibold text-blue-600 uppercase">Current Plan</div>}
+              {isCurrent && <div className="mb-4 text-xs font-semibold text-blue-600 uppercase">{t('billing.current')}</div>}
               <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{plan.name}</h3>
               <div className="mt-2 flex items-baseline gap-1">
                 <span className="text-3xl font-bold">{plan.price}</span>
-                <span className="text-gray-500 dark:text-gray-400">OMR/month</span>
+                <span className="text-gray-500 dark:text-gray-400">OMR{t('billing.per_month')}</span>
               </div>
               <ul className="mt-6 space-y-2">
                 {plan.features.map(f => (
@@ -86,7 +88,7 @@ export default function BillingPage() {
                   onClick={() => changePlan(key)}
                   loading={upgrading}
                 >
-                  {SUBSCRIPTION_PLANS[key as keyof typeof SUBSCRIPTION_PLANS].price > planInfo.price ? 'Upgrade' : 'Downgrade'} to {plan.name}
+                  {SUBSCRIPTION_PLANS[key as keyof typeof SUBSCRIPTION_PLANS].price > planInfo.price ? t('billing.upgrade') : t('billing.downgrade')} to {plan.name}
                 </Button>
               )}
               {isCurrent && (

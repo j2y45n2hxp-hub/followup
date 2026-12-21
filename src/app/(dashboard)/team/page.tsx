@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/modal'
 import { Badge } from '@/components/ui/badge'
 import { getInitials, formatDate, validateEmail, sanitizeInput } from '@/lib/utils'
 import { UserPlus, Trash2, Crown, Mail, Clock, X } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 interface Invitation {
   id: string
@@ -22,6 +23,7 @@ interface Invitation {
 
 export default function TeamPage() {
   const { business, members, isOwner, refresh } = useBusiness()
+  const { t } = useLocale()
   const [showInvite, setShowInvite] = useState(false)
   const [inviteEmail, setInviteEmail] = useState('')
   const [inviteRole, setInviteRole] = useState('employee')
@@ -112,12 +114,12 @@ export default function TeamPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Team</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('team.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">{members.length} team member{members.length !== 1 ? 's' : ''}</p>
         </div>
         {isOwner && (
           <Button onClick={() => { setShowInvite(true); setMessage('') }}>
-            <UserPlus className="h-4 w-4" /> Invite Member
+            <UserPlus className="h-4 w-4" /> {t('team.invite')}
           </Button>
         )}
       </div>

@@ -12,6 +12,7 @@ import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
 import { formatDate, getWhatsAppUrl, getRelativeTime } from '@/lib/utils'
 import type { FollowUp, Customer } from '@/types/database'
+import { useLocale } from '@/components/locale-provider'
 import {
   Plus, Clock, CheckCircle2, AlertTriangle, CalendarDays,
   MessageSquare, Edit, Trash2, RotateCcw
@@ -21,6 +22,7 @@ type TabType = 'due_today' | 'overdue' | 'upcoming' | 'completed'
 
 export default function FollowUpsPage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [followUps, setFollowUps] = useState<FollowUp[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [tab, setTab] = useState<TabType>('due_today')
@@ -101,10 +103,10 @@ export default function FollowUpsPage() {
   }
 
   const tabs: { key: TabType; label: string; icon: React.ReactNode }[] = [
-    { key: 'due_today', label: 'Due Today', icon: <Clock className="h-4 w-4" /> },
-    { key: 'overdue', label: 'Overdue', icon: <AlertTriangle className="h-4 w-4" /> },
-    { key: 'upcoming', label: 'Upcoming', icon: <CalendarDays className="h-4 w-4" /> },
-    { key: 'completed', label: 'Completed', icon: <CheckCircle2 className="h-4 w-4" /> },
+    { key: 'due_today', label: t('follow_ups.due_today'), icon: <Clock className="h-4 w-4" /> },
+    { key: 'overdue', label: t('follow_ups.overdue'), icon: <AlertTriangle className="h-4 w-4" /> },
+    { key: 'upcoming', label: t('follow_ups.upcoming'), icon: <CalendarDays className="h-4 w-4" /> },
+    { key: 'completed', label: t('status.completed'), icon: <CheckCircle2 className="h-4 w-4" /> },
   ]
 
   const defaultDate = new Date()
@@ -114,11 +116,11 @@ export default function FollowUpsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Follow-ups</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">Track and manage customer follow-ups</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('follow_ups.title')}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t('follow_ups.no_follow_ups_desc')}</p>
         </div>
         <Button onClick={() => { setEditing(null); setShowModal(true) }}>
-          <Plus className="h-4 w-4" /> Schedule Follow-up
+          <Plus className="h-4 w-4" /> {t('follow_ups.add')}
         </Button>
       </div>
 
@@ -142,9 +144,9 @@ export default function FollowUpsPage() {
         <Card>
           <EmptyState
             icon={<Clock className="h-8 w-8" />}
-            title={tab === 'completed' ? 'No completed follow-ups' : 'No follow-ups here'}
-            description={tab === 'due_today' ? "You're all caught up! No follow-ups due today." : tab === 'overdue' ? 'Great job! No overdue follow-ups.' : 'Schedule a follow-up to get started.'}
-            action={tab !== 'completed' ? <Button onClick={() => { setEditing(null); setShowModal(true) }}><Plus className="h-4 w-4" /> Schedule Follow-up</Button> : undefined}
+            title={t('follow_ups.no_follow_ups')}
+            description={t('follow_ups.no_follow_ups_desc')}
+            action={tab !== 'completed' ? <Button onClick={() => { setEditing(null); setShowModal(true) }}><Plus className="h-4 w-4" /> {t('follow_ups.add')}</Button> : undefined}
           />
         </Card>
       ) : (
@@ -202,23 +204,23 @@ export default function FollowUpsPage() {
         </div>
       )}
 
-      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null) }} title={editing ? 'Edit Follow-up' : 'Schedule Follow-up'}>
+      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null) }} title={editing ? t('follow_ups.edit') : t('follow_ups.add')}>
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
             <select name="customer_id" defaultValue={editing?.customer_id || ''} required className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm">
-              <option value="">Select customer</option>
+              <option value="">{t('quotations.select_customer')}</option>
               {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </div>
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
             <select name="category" defaultValue={editing?.category || 'general'} className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm">
-              <option value="first_contact">First Contact</option>
-              <option value="quotation_follow_up">Quotation Follow-up</option>
-              <option value="payment_reminder">Payment Reminder</option>
-              <option value="service_reminder">Service Reminder</option>
-              <option value="general">General Follow-up</option>
+              <option value="first_contact">{t('category.first_contact')}</option>
+              <option value="quotation_follow_up">{t('category.quotation_follow_up')}</option>
+              <option value="payment_reminder">{t('category.payment_reminder')}</option>
+              <option value="service_reminder">{t('category.service_reminder')}</option>
+              <option value="general">{t('category.general')}</option>
             </select>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -234,8 +236,8 @@ export default function FollowUpsPage() {
           )}
 
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditing(null) }}>Cancel</Button>
-            <Button type="submit">{editing ? 'Save' : 'Schedule'}</Button>
+            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditing(null) }}>{t('common.cancel')}</Button>
+            <Button type="submit">{editing ? t('common.save') : t('follow_ups.add')}</Button>
           </div>
         </form>
       </Modal>

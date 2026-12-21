@@ -11,6 +11,7 @@ import { Modal } from '@/components/ui/modal'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Badge } from '@/components/ui/badge'
 import { MessageSquare, Plus, Edit, Trash2, Copy, ExternalLink } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 interface Template {
   id: string
@@ -66,6 +67,7 @@ function extractVariables(content: string): string[] {
 
 export default function TemplatesPage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [templates, setTemplates] = useState<Template[]>([])
   const [showModal, setShowModal] = useState(false)
   const [editTemplate, setEditTemplate] = useState<Template | null>(null)
@@ -175,7 +177,7 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Message Templates</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('templates.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">WhatsApp message templates for quick customer communication</p>
         </div>
         <div className="flex gap-2">
@@ -185,7 +187,7 @@ export default function TemplatesPage() {
             </Button>
           )}
           <Button onClick={openCreate}>
-            <Plus className="h-4 w-4" /> New Template
+            <Plus className="h-4 w-4" /> {t('templates.add')}
           </Button>
         </div>
       </div>
@@ -194,7 +196,7 @@ export default function TemplatesPage() {
         <Card>
           <EmptyState
             icon={<MessageSquare className="h-8 w-8" />}
-            title="No templates yet"
+            title={t('templates.no_templates')}
             description="Create WhatsApp message templates for quick follow-ups, quotations, and more."
             action={<Button onClick={addDefaults} loading={loading}>Add Default Templates</Button>}
           />
@@ -258,7 +260,7 @@ export default function TemplatesPage() {
         </div>
       )}
 
-      <Modal open={showModal} onClose={() => setShowModal(false)} title={editTemplate ? 'Edit Template' : 'New Template'}>
+      <Modal open={showModal} onClose={() => setShowModal(false)} title={editTemplate ? t('templates.edit') : t('templates.add')}>
         <form onSubmit={handleSave} className="space-y-4">
           <Input
             id="template_name"

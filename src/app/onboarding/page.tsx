@@ -8,21 +8,7 @@ import { Input } from '@/components/ui/input'
 import { Select } from '@/components/ui/select'
 import { BUSINESS_CATEGORIES, GCC_COUNTRIES } from '@/lib/utils'
 import { Bell, Building2, Globe, Target, Users, ChevronRight, ChevronLeft } from 'lucide-react'
-
-const STEPS = [
-  { title: 'Business Info', icon: <Building2 className="h-5 w-5" /> },
-  { title: 'Location', icon: <Globe className="h-5 w-5" /> },
-  { title: 'Team Size', icon: <Users className="h-5 w-5" /> },
-  { title: 'Objective', icon: <Target className="h-5 w-5" /> },
-]
-
-const OBJECTIVES = [
-  'Stop losing quotations without response',
-  'Follow up with customers automatically',
-  'Get recurring monthly revenue',
-  'Sell follow-up services as a subscription',
-  'Organize all customers in one place',
-]
+import { useLocale } from '@/components/locale-provider'
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(0)
@@ -37,6 +23,22 @@ export default function OnboardingPage() {
   })
   const router = useRouter()
   const supabase = createClient()
+  const { t, locale } = useLocale()
+
+  const STEPS = [
+    { title: t('onboarding.business_info'), icon: <Building2 className="h-5 w-5" /> },
+    { title: t('onboarding.location'), icon: <Globe className="h-5 w-5" /> },
+    { title: t('onboarding.team_size'), icon: <Users className="h-5 w-5" /> },
+    { title: t('onboarding.objective'), icon: <Target className="h-5 w-5" /> },
+  ]
+
+  const OBJECTIVES = [
+    t('onboarding.obj1'),
+    t('onboarding.obj2'),
+    t('onboarding.obj3'),
+    t('onboarding.obj4'),
+    t('onboarding.obj5'),
+  ]
 
   function update(key: string, value: string) {
     setData(prev => ({ ...prev, [key]: value }))
@@ -116,8 +118,11 @@ export default function OnboardingPage() {
     return true
   }
 
+  const BackIcon = locale === 'ar' ? ChevronRight : ChevronLeft
+  const NextIcon = locale === 'ar' ? ChevronLeft : ChevronRight
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 px-6 py-12">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-gray-50 dark:bg-gray-950 px-6 py-12">
       <div className="mb-8 flex items-center gap-2">
         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600">
           <Bell className="h-5 w-5 text-white" />
@@ -130,18 +135,18 @@ export default function OnboardingPage() {
           {STEPS.map((s, i) => (
             <div key={i} className="flex items-center gap-2">
               <div className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
-                i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-500 dark:text-gray-400'
+                i <= step ? 'bg-blue-600 text-white' : 'bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400'
               }`}>
                 {i + 1}
               </div>
               {i < STEPS.length - 1 && (
-                <div className={`h-0.5 w-8 transition-colors ${i < step ? 'bg-blue-600' : 'bg-gray-200'}`} />
+                <div className={`h-0.5 w-8 transition-colors ${i < step ? 'bg-blue-600' : 'bg-gray-200 dark:bg-gray-700'}`} />
               )}
             </div>
           ))}
         </div>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
+        <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 p-8 shadow-sm">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-gray-100">{STEPS[step].title}</h2>
 
           {error && <div className="mt-4 rounded-lg bg-red-50 dark:bg-red-900/20 p-3 text-sm text-red-700 dark:text-red-400">{error}</div>}
@@ -151,16 +156,16 @@ export default function OnboardingPage() {
               <>
                 <Input
                   id="business_name"
-                  label="Business Name"
-                  placeholder="e.g. Al-Rashdi Auto Repair"
+                  label={t('onboarding.business_name')}
+                  placeholder={t('onboarding.business_name_placeholder')}
                   value={data.business_name}
                   onChange={(e) => update('business_name', e.target.value)}
                   required
                 />
                 <Select
                   id="category"
-                  label="Business Category"
-                  placeholder="Select a category"
+                  label={t('onboarding.category')}
+                  placeholder={t('onboarding.select_category')}
                   value={data.category}
                   onChange={(e) => update('category', e.target.value)}
                   options={BUSINESS_CATEGORIES.map(c => ({ value: c, label: c }))}
@@ -171,7 +176,7 @@ export default function OnboardingPage() {
             {step === 1 && (
               <Select
                 id="country"
-                label="Country"
+                label={t('onboarding.country')}
                 value={data.country}
                 onChange={(e) => update('country', e.target.value)}
                 options={GCC_COUNTRIES.map(c => ({ value: c.code, label: `${c.name} (${c.currency})` }))}
@@ -187,11 +192,11 @@ export default function OnboardingPage() {
                     className={`rounded-xl border-2 p-4 text-center transition-colors ${
                       data.employee_count === (size.replace(/[^0-9]/g, '') || '1')
                         ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
-                        : 'border-gray-200 hover:border-gray-300'
+                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                     }`}
                   >
                     <div className="text-lg font-semibold">{size}</div>
-                    <div className="text-xs text-gray-500 dark:text-gray-400">employees</div>
+                    <div className="text-xs text-gray-500 dark:text-gray-400">{t('onboarding.employees')}</div>
                   </button>
                 ))}
               </div>
@@ -206,15 +211,15 @@ export default function OnboardingPage() {
                     className={`flex w-full items-center gap-3 rounded-xl border-2 p-4 text-left transition-colors ${
                       data.objective === obj
                         ? 'border-blue-600 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400'
-                        : 'border-gray-200 hover:border-gray-300'
+                        : 'border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500'
                     }`}
                   >
                     <div className={`h-4 w-4 rounded-full border-2 ${
-                      data.objective === obj ? 'border-blue-600 bg-blue-600' : 'border-gray-300'
+                      data.objective === obj ? 'border-blue-600 bg-blue-600' : 'border-gray-300 dark:border-gray-500'
                     }`}>
                       {data.objective === obj && (
                         <div className="flex h-full items-center justify-center">
-                          <div className="h-1.5 w-1.5 rounded-full bg-white dark:bg-gray-800" />
+                          <div className="h-1.5 w-1.5 rounded-full bg-white" />
                         </div>
                       )}
                     </div>
@@ -228,17 +233,17 @@ export default function OnboardingPage() {
           <div className="mt-8 flex items-center justify-between">
             {step > 0 ? (
               <Button variant="ghost" onClick={() => setStep(step - 1)}>
-                <ChevronLeft className="h-4 w-4" /> Back
+                <BackIcon className="h-4 w-4" /> {t('onboarding.back')}
               </Button>
             ) : <div />}
 
             {step < STEPS.length - 1 ? (
               <Button onClick={() => setStep(step + 1)} disabled={!canNext()}>
-                Next <ChevronRight className="h-4 w-4" />
+                {t('onboarding.next')} <NextIcon className="h-4 w-4" />
               </Button>
             ) : (
               <Button onClick={finish} loading={loading} disabled={!canNext()}>
-                Launch FollowUp <ChevronRight className="h-4 w-4" />
+                {t('onboarding.launch')} <NextIcon className="h-4 w-4" />
               </Button>
             )}
           </div>

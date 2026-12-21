@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/ui/badge'
 import { Modal } from '@/components/ui/modal'
 import { Textarea } from '@/components/ui/textarea'
 import { EmptyState } from '@/components/ui/empty-state'
+import { useLocale } from '@/components/locale-provider'
 import { formatCurrency, formatDate, getWhatsAppUrl, CUSTOMER_SOURCES, getInitials, sanitizeInput, validatePhone, validateEmail } from '@/lib/utils'
 import type { Customer } from '@/types/database'
 import {
@@ -21,6 +22,7 @@ import {
 
 export default function CustomersPage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [customers, setCustomers] = useState<Customer[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
@@ -121,17 +123,17 @@ export default function CustomersPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Customers</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{customers.length} total customers</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('customers.title')}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{customers.length} {t('customers.total')}</p>
         </div>
         <div className="flex gap-2">
           {customers.length > 0 && (
             <Button variant="outline" onClick={exportCSV}>
-              <Download className="h-4 w-4" /> Export
+              <Download className="h-4 w-4" /> {t('common.export')}
             </Button>
           )}
           <Button onClick={() => { setEditingCustomer(null); setShowModal(true) }}>
-            <Plus className="h-4 w-4" /> Add Customer
+            <Plus className="h-4 w-4" /> {t('customers.add')}
           </Button>
         </div>
       </div>
@@ -142,7 +144,7 @@ export default function CustomersPage() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-gray-500" />
             <input
               type="text"
-              placeholder="Search customers..."
+              placeholder={t('customers.search')}
               className="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -153,20 +155,20 @@ export default function CustomersPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
-            <option value="new">New</option>
-            <option value="contacted">Contacted</option>
-            <option value="quoted">Quoted</option>
-            <option value="follow_up">Follow Up</option>
-            <option value="won">Won</option>
-            <option value="lost">Lost</option>
+            <option value="">{t('customers.all_statuses')}</option>
+            <option value="new">{t('status.new')}</option>
+            <option value="contacted">{t('status.contacted')}</option>
+            <option value="quoted">{t('status.quoted')}</option>
+            <option value="follow_up">{t('status.follow_up')}</option>
+            <option value="won">{t('status.won')}</option>
+            <option value="lost">{t('status.lost')}</option>
           </select>
           <select
             className="rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3 py-2.5 text-sm"
             value={sourceFilter}
             onChange={(e) => setSourceFilter(e.target.value)}
           >
-            <option value="">All Sources</option>
+            <option value="">{t('customers.all_sources')}</option>
             {CUSTOMER_SOURCES.map(s => <option key={s.value} value={s.value}>{s.label}</option>)}
           </select>
         </div>
@@ -174,11 +176,11 @@ export default function CustomersPage() {
         {customers.length === 0 ? (
           <EmptyState
             icon={<Users className="h-8 w-8" />}
-            title="No customers yet"
-            description="Add your first customer to start tracking enquiries and follow-ups."
+            title={t('customers.no_customers')}
+            description={t('customers.no_customers_desc')}
             action={
               <Button onClick={() => { setEditingCustomer(null); setShowModal(true) }}>
-                <Plus className="h-4 w-4" /> Add Customer
+                <Plus className="h-4 w-4" /> {t('customers.add')}
               </Button>
             }
             className="py-16"
@@ -254,7 +256,7 @@ export default function CustomersPage() {
       <Modal
         open={showModal}
         onClose={() => { setShowModal(false); setEditingCustomer(null); setFormError('') }}
-        title={editingCustomer ? 'Edit Customer' : 'Add Customer'}
+        title={editingCustomer ? t('customers.edit') : t('customers.add')}
         size="lg"
       >
         <form onSubmit={handleSave} className="space-y-4">
@@ -288,8 +290,8 @@ export default function CustomersPage() {
           </div>
           <Textarea id="notes" name="notes" label="Notes" defaultValue={editingCustomer?.notes || ''} placeholder="Internal notes..." rows={3} />
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditingCustomer(null) }}>Cancel</Button>
-            <Button type="submit">{editingCustomer ? 'Save Changes' : 'Add Customer'}</Button>
+            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditingCustomer(null) }}>{t('common.cancel')}</Button>
+            <Button type="submit">{editingCustomer ? t('common.save') : t('customers.add')}</Button>
           </div>
         </form>
       </Modal>

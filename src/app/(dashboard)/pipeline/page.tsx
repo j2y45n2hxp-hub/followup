@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { useBusiness } from '@/hooks/use-business'
+import { useLocale } from '@/components/locale-provider'
 import { Card } from '@/components/ui/card'
 import { formatCurrency, getRelativeTime, getWhatsAppUrl, PIPELINE_STAGES } from '@/lib/utils'
 import type { Customer } from '@/types/database'
@@ -11,6 +12,7 @@ import Link from 'next/link'
 
 export default function PipelinePage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [customersByStage, setCustomersByStage] = useState<Record<string, Customer[]>>({})
   const supabase = createClient()
 
@@ -43,7 +45,7 @@ export default function PipelinePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Sales Pipeline</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('pipeline.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">Drag customers through your sales stages</p>
         </div>
         <div className="flex gap-4 text-sm">

@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Modal } from '@/components/ui/modal'
 import { StatusBadge, Badge } from '@/components/ui/badge'
+import { useLocale } from '@/components/locale-provider'
 import { formatCurrency, formatDate, getWhatsAppUrl, getRelativeTime } from '@/lib/utils'
 import type { Customer, Quotation, FollowUp, Activity } from '@/types/database'
 import {
@@ -30,6 +31,7 @@ interface Template {
 export default function CustomerDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [customer, setCustomer] = useState<Customer | null>(null)
   const [quotations, setQuotations] = useState<Quotation[]>([])
   const [followUps, setFollowUps] = useState<FollowUp[]>([])
@@ -198,7 +200,7 @@ export default function CustomerDetailPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <button onClick={() => router.back()} className="inline-flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 dark:text-gray-300">
-          <ArrowLeft className="h-4 w-4" /> Back
+          <ArrowLeft className="h-4 w-4" /> {t('common.back')}
         </button>
         <div className="flex-1">
           <div className="flex items-center gap-3">
@@ -207,7 +209,7 @@ export default function CustomerDetailPage() {
             </div>
             <div>
               <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">{customer.name}</h1>
-              <p className="text-sm text-gray-500 dark:text-gray-400">{customer.service_requested || 'No service specified'}</p>
+              <p className="text-sm text-gray-500 dark:text-gray-400">{customer.service_requested || t('common.no_service')}</p>
             </div>
           </div>
         </div>
@@ -227,7 +229,7 @@ export default function CustomerDetailPage() {
             </a>
           )}
           <Button variant="outline" onClick={openEditModal}>
-            <Edit className="h-4 w-4" /> Edit
+            <Edit className="h-4 w-4" /> {t('common.edit')}
           </Button>
           <Button variant="outline" className="text-red-600 hover:bg-red-50" onClick={deleteCustomer}>
             <Trash2 className="h-4 w-4" />
@@ -238,19 +240,19 @@ export default function CustomerDetailPage() {
       {/* Quick Stats */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         <Card className="!p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Status</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.status')}</p>
           <div className="mt-1"><StatusBadge status={customer.status} /></div>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Quotations</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('nav.quotations')}</p>
           <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{quotations.length}</p>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Total Value</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('common.amount')}</p>
           <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{formatCurrency(totalQuotationValue, business?.currency)}</p>
         </Card>
         <Card className="!p-4">
-          <p className="text-xs text-gray-500 dark:text-gray-400">Follow-ups</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{t('nav.follow_ups')}</p>
           <p className="text-lg font-semibold text-gray-900 dark:text-gray-100">{pendingFollowUps.length} pending</p>
         </Card>
       </div>
@@ -258,11 +260,11 @@ export default function CustomerDetailPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-1">
           <Card>
-            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Contact Info</h3>
+            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">{t('customers.contact_info')}</h3>
             <dl className="space-y-3">
               {[
-                { icon: <Phone className="h-4 w-4" />, label: 'Phone', value: customer.phone },
-                { icon: <Mail className="h-4 w-4" />, label: 'Email', value: customer.email },
+                { icon: <Phone className="h-4 w-4" />, label: t('common.phone'), value: customer.phone },
+                { icon: <Mail className="h-4 w-4" />, label: t('common.email'), value: customer.email },
                 { icon: <Building2 className="h-4 w-4" />, label: 'Company', value: customer.company },
               ].map(item => (
                 <div key={item.label} className="flex items-start gap-3">
@@ -277,7 +279,7 @@ export default function CustomerDetailPage() {
           </Card>
 
           <Card>
-            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Details</h3>
+            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">{t('customers.details')}</h3>
             <dl className="space-y-3 text-sm">
               <div className="flex justify-between">
                 <span className="text-gray-500 dark:text-gray-400">Status</span>
@@ -300,7 +302,7 @@ export default function CustomerDetailPage() {
 
           {customer.notes && (
             <Card>
-              <h3 className="text-sm font-semibold text-gray-900 uppercase mb-2">Notes</h3>
+              <h3 className="text-sm font-semibold text-gray-900 uppercase mb-2">{t('common.notes')}</h3>
               <p className="text-sm text-gray-600 whitespace-pre-wrap">{customer.notes}</p>
             </Card>
           )}
@@ -371,7 +373,7 @@ export default function CustomerDetailPage() {
           </Card>
 
           <Card>
-            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">Activity History</h3>
+            <h3 className="text-sm font-semibold text-gray-900 uppercase mb-4">{t('customers.history')}</h3>
             {activities.length === 0 ? (
               <p className="py-4 text-center text-sm text-gray-500 dark:text-gray-400">No activity recorded</p>
             ) : (
@@ -397,7 +399,7 @@ export default function CustomerDetailPage() {
       </div>
 
       {/* WhatsApp Template Modal */}
-      <Modal open={showTemplateModal} onClose={() => setShowTemplateModal(false)} title="Send WhatsApp Message">
+      <Modal open={showTemplateModal} onClose={() => setShowTemplateModal(false)} title={t('templates.use')}>
         <div className="space-y-4">
           {templates.length > 0 && !selectedTemplate && (
             <>
@@ -448,7 +450,7 @@ export default function CustomerDetailPage() {
           )}
 
           <div className="flex justify-end gap-3 pt-2 border-t dark:border-gray-700">
-            <Button variant="outline" onClick={() => setShowTemplateModal(false)}>Cancel</Button>
+            <Button variant="outline" onClick={() => setShowTemplateModal(false)}>{t('common.cancel')}</Button>
             <Button
               className="bg-green-600 hover:bg-green-700"
               onClick={() => sendWhatsApp(customMessage || (selectedTemplate ? fillTemplate(selectedTemplate) : ''))}
@@ -461,7 +463,7 @@ export default function CustomerDetailPage() {
       </Modal>
 
       {/* Add Follow-up Modal */}
-      <Modal open={showFollowUpModal} onClose={() => setShowFollowUpModal(false)} title="Schedule Follow-up">
+      <Modal open={showFollowUpModal} onClose={() => setShowFollowUpModal(false)} title={t('follow_ups.add')}>
         <form onSubmit={createFollowUp} className="space-y-4">
           <div className="space-y-1.5">
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Category</label>
@@ -495,14 +497,14 @@ export default function CustomerDetailPage() {
             placeholder="What needs to be done?"
           />
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-            <Button type="button" variant="outline" onClick={() => setShowFollowUpModal(false)}>Cancel</Button>
-            <Button type="submit" loading={saving}>Schedule Follow-up</Button>
+            <Button type="button" variant="outline" onClick={() => setShowFollowUpModal(false)}>{t('common.cancel')}</Button>
+            <Button type="submit" loading={saving}>{t('follow_ups.add')}</Button>
           </div>
         </form>
       </Modal>
 
       {/* Edit Customer Modal */}
-      <Modal open={showEditModal} onClose={() => setShowEditModal(false)} title="Edit Customer">
+      <Modal open={showEditModal} onClose={() => setShowEditModal(false)} title={t('customers.edit')}>
         <form onSubmit={saveCustomer} className="space-y-4">
           <Input id="edit_name" label="Name" value={editName} onChange={e => setEditName(e.target.value)} required />
           <Input id="edit_phone" label="Phone" value={editPhone} onChange={e => setEditPhone(e.target.value)} placeholder="+968..." />
@@ -525,8 +527,8 @@ export default function CustomerDetailPage() {
           </div>
           <Textarea id="edit_notes" label="Notes" value={editNotes} onChange={e => setEditNotes(e.target.value)} rows={3} />
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-            <Button type="button" variant="outline" onClick={() => setShowEditModal(false)}>Cancel</Button>
-            <Button type="submit" loading={saving}>Save Changes</Button>
+            <Button type="button" variant="outline" onClick={() => setShowEditModal(false)}>{t('common.cancel')}</Button>
+            <Button type="submit" loading={saving}>{t('common.save')}</Button>
           </div>
         </form>
       </Modal>

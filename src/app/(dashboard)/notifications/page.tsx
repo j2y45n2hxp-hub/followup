@@ -8,8 +8,10 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { getRelativeTime } from '@/lib/utils'
 import type { Notification } from '@/types/database'
 import { Bell, Clock, AlertTriangle, Users, FileText, CheckCircle2, Loader2 } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 export default function NotificationsPage() {
+  const { t } = useLocale()
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [loading, setLoading] = useState(true)
   const supabase = useMemo(() => createClient(), [])
@@ -59,11 +61,11 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Notifications</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('notifications.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">{unread} unread</p>
         </div>
         {unread > 0 && (
-          <Button variant="outline" size="sm" onClick={markAllRead}>Mark all read</Button>
+          <Button variant="outline" size="sm" onClick={markAllRead}>{t('notifications.mark_all_read')}</Button>
         )}
       </div>
 
@@ -76,7 +78,7 @@ export default function NotificationsPage() {
         <Card>
           <EmptyState
             icon={<Bell className="h-8 w-8" />}
-            title="No notifications"
+            title={t('notifications.no_notifications')}
             description="You'll see follow-up reminders, customer updates, and team notifications here."
           />
         </Card>

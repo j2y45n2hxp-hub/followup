@@ -13,11 +13,13 @@ import {
   BarChart3, TrendingUp, Users, Target, Clock, DollarSign,
   CheckCircle2, XCircle, Loader2, Download
 } from 'lucide-react'
+import { useLocale } from '@/components/locale-provider'
 
 const COLORS = ['#2563eb', '#7c3aed', '#f59e0b', '#ea580c', '#16a34a', '#dc2626']
 
 export default function AnalyticsPage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [period, setPeriod] = useState('30')
   const [loading, setLoading] = useState(true)
   const [metrics, setMetrics] = useState({
@@ -160,7 +162,7 @@ export default function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Analytics</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('analytics.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">Track your business performance</p>
         </div>
         <div className="flex gap-2 items-center">
@@ -168,7 +170,7 @@ export default function AnalyticsPage() {
             onClick={handleExport}
             className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50 flex items-center gap-1.5"
           >
-            <Download className="h-4 w-4" /> Export
+            <Download className="h-4 w-4" /> {t('common.export')}
           </button>
           {[
             { value: '7', label: '7 days' },
@@ -198,16 +200,16 @@ export default function AnalyticsPage() {
 
       {!loading && <>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Revenue" value={formatCurrency(metrics.totalRevenue, business.currency)} icon={<DollarSign className="h-5 w-5" />} color="green" />
-        <StatCard title="Conversion Rate" value={`${metrics.conversionRate}%`} icon={<Target className="h-5 w-5" />} color="blue" />
-        <StatCard title="Avg Quotation Value" value={formatCurrency(metrics.avgQuotationValue, business.currency)} icon={<BarChart3 className="h-5 w-5" />} color="purple" />
-        <StatCard title="Follow-up Rate" value={`${metrics.followUpRate}%`} icon={<Clock className="h-5 w-5" />} color="amber" />
+        <StatCard title={t('analytics.total_revenue')} value={formatCurrency(metrics.totalRevenue, business.currency)} icon={<DollarSign className="h-5 w-5" />} color="green" />
+        <StatCard title={t('analytics.conversion_rate')} value={`${metrics.conversionRate}%`} icon={<Target className="h-5 w-5" />} color="blue" />
+        <StatCard title={t('analytics.avg_deal_size')} value={formatCurrency(metrics.avgQuotationValue, business.currency)} icon={<BarChart3 className="h-5 w-5" />} color="purple" />
+        <StatCard title={t('analytics.follow_up_performance')} value={`${metrics.followUpRate}%`} icon={<Clock className="h-5 w-5" />} color="amber" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Customer Sources Bar Chart */}
         <Card>
-          <h3 className="text-lg font-semibold text-gray-900 mb-6">Customer Sources</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-6">{t('analytics.source_breakdown')}</h3>
           {sourceData.length > 0 ? (
             <ResponsiveContainer width="100%" height={250}>
               <BarChart data={sourceData} layout="vertical" margin={{ left: 20, right: 20 }}>

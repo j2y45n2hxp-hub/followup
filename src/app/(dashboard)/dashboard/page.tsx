@@ -8,6 +8,7 @@ import { Card, StatCard } from '@/components/ui/card'
 import { StatusBadge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatCurrency, formatDate, getRelativeTime, getWhatsAppUrl } from '@/lib/utils'
+import { useLocale } from '@/components/locale-provider'
 import {
   Users, FileText, Clock, TrendingUp, AlertTriangle,
   CheckCircle2, DollarSign, Phone, Plus, ArrowRight, MessageSquare
@@ -48,6 +49,7 @@ export default function DashboardPage() {
   const [dueFollowUps, setDueFollowUps] = useState<DueFollowUp[]>([])
   const [activities, setActivities] = useState<Activity[]>([])
   const supabase = createClient()
+  const { t } = useLocale()
 
   useEffect(() => {
     if (!business) return
@@ -102,40 +104,40 @@ export default function DashboardPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Dashboard</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400">{business.name} — Overview</p>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('dashboard.title')}</h1>
+          <p className="text-sm text-gray-500 dark:text-gray-400">{business.name} — {t('dashboard.overview')}</p>
         </div>
         <div className="flex gap-3">
           <Link href="/customers">
-            <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> Add Customer</Button>
+            <Button variant="outline" size="sm"><Plus className="h-4 w-4" /> {t('dashboard.add_customer')}</Button>
           </Link>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard title="Total Customers" value={stats.totalCustomers} icon={<Users className="h-5 w-5" />} color="blue" />
-        <StatCard title="Pending Quotations" value={stats.pendingQuotations} icon={<FileText className="h-5 w-5" />} color="amber" />
+        <StatCard title={t('dashboard.total_customers')} value={stats.totalCustomers} icon={<Users className="h-5 w-5" />} color="blue" />
+        <StatCard title={t('dashboard.pending_quotations')} value={stats.pendingQuotations} icon={<FileText className="h-5 w-5" />} color="amber" />
         <StatCard
-          title="Follow-ups Due"
+          title={t('dashboard.follow_ups_due')}
           value={stats.followUpsDueToday + stats.overdueFollowUps}
           icon={<Clock className="h-5 w-5" />}
           color={stats.overdueFollowUps > 0 ? 'red' : 'amber'}
         />
-        <StatCard title="Revenue Won" value={formatCurrency(stats.recoveredRevenue, business.currency)} icon={<TrendingUp className="h-5 w-5" />} color="green" />
+        <StatCard title={t('dashboard.revenue_won')} value={formatCurrency(stats.recoveredRevenue, business.currency)} icon={<TrendingUp className="h-5 w-5" />} color="green" />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Follow-ups Due</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t('dashboard.follow_ups_due_title')}</h3>
             <Link href="/follow-ups" className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1">
-              View all <ArrowRight className="h-4 w-4" />
+              {t('common.view_all')} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           {dueFollowUps.length === 0 ? (
             <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
               <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-green-400" />
-              No follow-ups due. You&apos;re all caught up!
+              {t('dashboard.no_follow_ups')}
             </div>
           ) : (
             <div className="space-y-3">
@@ -144,7 +146,7 @@ export default function DashboardPage() {
                   <div className="flex items-center gap-3">
                     <div className={`h-2 w-2 rounded-full ${new Date(fu.due_date) < new Date() ? 'bg-red-500' : 'bg-amber-500'}`} />
                     <div>
-                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{fu.customer?.name || 'Unknown'}</p>
+                      <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{fu.customer?.name || t('common.unknown')}</p>
                       <p className="text-xs text-gray-500 dark:text-gray-400">{fu.description || fu.category.replace('_', ' ')}</p>
                     </div>
                   </div>
@@ -169,15 +171,15 @@ export default function DashboardPage() {
 
         <Card>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Recent Customers</h3>
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t('dashboard.recent_customers')}</h3>
             <Link href="/customers" className="text-sm font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 flex items-center gap-1">
-              View all <ArrowRight className="h-4 w-4" />
+              {t('common.view_all')} <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
           {recentCustomers.length === 0 ? (
             <div className="py-8 text-center text-sm text-gray-500 dark:text-gray-400">
               <Users className="mx-auto mb-2 h-8 w-8 text-gray-300 dark:text-gray-600" />
-              No customers yet. Add your first customer!
+              {t('dashboard.no_customers')}
             </div>
           ) : (
             <div className="space-y-3">
@@ -189,7 +191,7 @@ export default function DashboardPage() {
                     </div>
                     <div>
                       <p className="text-sm font-medium text-gray-900 dark:text-gray-100">{c.name}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400">{c.service_requested || 'No service specified'}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">{c.service_requested || t('common.no_service')}</p>
                     </div>
                   </div>
                   <StatusBadge status={c.status} />
@@ -205,7 +207,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-blue-100 dark:bg-blue-900/30 p-2 text-blue-600"><Users className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm text-blue-700 dark:text-blue-400">New Enquiries</p>
+              <p className="text-sm text-blue-700 dark:text-blue-400">{t('dashboard.new_enquiries')}</p>
               <p className="text-2xl font-bold text-blue-900 dark:text-blue-200">{stats.newEnquiries}</p>
             </div>
           </div>
@@ -214,7 +216,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-green-100 dark:bg-green-900/30 p-2 text-green-600"><CheckCircle2 className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm text-green-700 dark:text-green-400">Converted</p>
+              <p className="text-sm text-green-700 dark:text-green-400">{t('dashboard.converted')}</p>
               <p className="text-2xl font-bold text-green-900 dark:text-green-200">{stats.convertedCustomers}</p>
             </div>
           </div>
@@ -223,7 +225,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-amber-100 dark:bg-amber-900/30 p-2 text-amber-600"><DollarSign className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm text-amber-700 dark:text-amber-400">Potential Revenue</p>
+              <p className="text-sm text-amber-700 dark:text-amber-400">{t('dashboard.potential_revenue')}</p>
               <p className="text-2xl font-bold text-amber-900 dark:text-amber-200">{formatCurrency(stats.potentialRevenue, business.currency)}</p>
             </div>
           </div>
@@ -232,7 +234,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-3">
             <div className="rounded-lg bg-red-100 dark:bg-red-900/30 p-2 text-red-600"><AlertTriangle className="h-5 w-5" /></div>
             <div>
-              <p className="text-sm text-red-700 dark:text-red-400">Overdue</p>
+              <p className="text-sm text-red-700 dark:text-red-400">{t('dashboard.overdue')}</p>
               <p className="text-2xl font-bold text-red-900 dark:text-red-200">{stats.overdueFollowUps}</p>
             </div>
           </div>
@@ -242,7 +244,7 @@ export default function DashboardPage() {
       {/* Activity Timeline */}
       {activities.length > 0 && (
         <Card>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h3>
+          <h3 className="text-lg font-semibold text-gray-900 mb-4">{t('dashboard.recent_activity')}</h3>
           <div className="relative">
             <div className="absolute left-3 top-0 bottom-0 w-px bg-gray-200 dark:bg-gray-700" />
             <div className="space-y-4">

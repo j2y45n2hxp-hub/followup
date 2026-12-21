@@ -13,10 +13,12 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { sanitizeInput, exportToCsv } from '@/lib/utils'
 import { formatCurrency, formatDate, generateQuotationNumber } from '@/lib/utils'
 import type { Quotation, Customer } from '@/types/database'
+import { useLocale } from '@/components/locale-provider'
 import { Plus, FileText, Edit, Trash2, DollarSign, CheckCircle2, XCircle, Clock, Download } from 'lucide-react'
 
 export default function QuotationsPage() {
   const { business } = useBusiness()
+  const { t } = useLocale()
   const [quotations, setQuotations] = useState<Quotation[]>([])
   const [customers, setCustomers] = useState<Customer[]>([])
   const [statusFilter, setStatusFilter] = useState('')
@@ -100,7 +102,7 @@ export default function QuotationsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Quotations</h1>
+          <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">{t('quotations.title')}</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">{stats.total} quotations</p>
         </div>
         <div className="flex gap-2">
@@ -128,11 +130,11 @@ export default function QuotationsPage() {
                 { key: 'created', label: 'Created' },
               ]
             )}>
-              <Download className="h-4 w-4" /> Export
+              <Download className="h-4 w-4" /> {t('common.export')}
             </Button>
           )}
           <Button onClick={() => { setEditing(null); setShowModal(true) }}>
-            <Plus className="h-4 w-4" /> New Quotation
+            <Plus className="h-4 w-4" /> {t('quotations.add')}
           </Button>
         </div>
       </div>
@@ -151,7 +153,7 @@ export default function QuotationsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
-            <option value="">All Statuses</option>
+            <option value="">{t('quotations.all_statuses')}</option>
             <option value="draft">Draft</option>
             <option value="sent">Sent</option>
             <option value="accepted">Accepted</option>
@@ -163,9 +165,9 @@ export default function QuotationsPage() {
         {quotations.length === 0 ? (
           <EmptyState
             icon={<FileText className="h-8 w-8" />}
-            title="No quotations yet"
-            description="Create your first quotation to start tracking deals."
-            action={<Button onClick={() => { setEditing(null); setShowModal(true) }}><Plus className="h-4 w-4" /> New Quotation</Button>}
+            title={t('quotations.no_quotations')}
+            description={t('quotations.no_quotations_desc')}
+            action={<Button onClick={() => { setEditing(null); setShowModal(true) }}><Plus className="h-4 w-4" /> {t('quotations.add')}</Button>}
             className="py-16"
           />
         ) : (
@@ -219,7 +221,7 @@ export default function QuotationsPage() {
         )}
       </Card>
 
-      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null); setFormError('') }} title={editing ? 'Edit Quotation' : 'New Quotation'} size="lg">
+      <Modal open={showModal} onClose={() => { setShowModal(false); setEditing(null); setFormError('') }} title={editing ? t('quotations.edit') : t('quotations.add')} size="lg">
         <form onSubmit={handleSave} className="space-y-4">
           {formError && <div className="rounded-lg bg-red-50 dark:bg-red-900/20 border border-red-200 p-3 text-sm text-red-700 dark:text-red-400">{formError}</div>}
           <div className="grid gap-4 sm:grid-cols-2">
@@ -227,7 +229,7 @@ export default function QuotationsPage() {
             <div className="space-y-1.5">
               <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Customer</label>
               <select name="customer_id" defaultValue={editing?.customer_id || ''} required className="block w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-white px-3.5 py-2.5 text-sm">
-                <option value="">Select customer</option>
+                <option value="">{t('quotations.select_customer')}</option>
                 {customers.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
@@ -246,8 +248,8 @@ export default function QuotationsPage() {
           </div>
           <Textarea id="description" name="description" label="Description" defaultValue={editing?.description || ''} rows={3} placeholder="Describe the quotation..." />
           <div className="flex justify-end gap-3 pt-4 border-t dark:border-gray-700">
-            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditing(null) }}>Cancel</Button>
-            <Button type="submit">{editing ? 'Save' : 'Create Quotation'}</Button>
+            <Button type="button" variant="outline" onClick={() => { setShowModal(false); setEditing(null) }}>{t('common.cancel')}</Button>
+            <Button type="submit">{editing ? t('common.save') : t('quotations.add')}</Button>
           </div>
         </form>
       </Modal>

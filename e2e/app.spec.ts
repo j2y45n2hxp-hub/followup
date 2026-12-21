@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test'
 test.describe('Landing page', () => {
   test('shows the landing page with FollowUp branding', async ({ page }) => {
     await page.goto('/')
-    await expect(page.locator('text=FollowUp')).toBeVisible()
+    await expect(page.locator('text=FollowUp').first()).toBeVisible()
   })
 
   test('has login and register links', async ({ page }) => {

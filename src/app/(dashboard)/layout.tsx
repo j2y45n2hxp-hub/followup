@@ -8,23 +8,24 @@ import { BusinessProvider } from '@/components/providers'
 import { QuickActions } from '@/components/quick-actions'
 import { SearchCommand, SearchTrigger } from '@/components/search-command'
 import { useTheme } from '@/components/theme-provider'
+import { useLocale } from '@/components/locale-provider'
 import {
   Bell, LayoutDashboard, Users, FileText, Clock, Kanban,
-  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, ChevronDown, MessageSquare, Sun, Moon
+  BarChart3, Settings, LogOut, Menu, X, CreditCard, UserPlus, MessageSquare, Sun, Moon, Languages
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/customers', label: 'Customers', icon: Users },
-  { href: '/quotations', label: 'Quotations', icon: FileText },
-  { href: '/follow-ups', label: 'Follow-ups', icon: Clock },
-  { href: '/pipeline', label: 'Pipeline', icon: Kanban },
-  { href: '/analytics', label: 'Analytics', icon: BarChart3 },
-  { href: '/templates', label: 'Templates', icon: MessageSquare },
-  { href: '/team', label: 'Team', icon: UserPlus },
-  { href: '/billing', label: 'Billing', icon: CreditCard },
-  { href: '/settings', label: 'Settings', icon: Settings },
+  { href: '/dashboard', key: 'nav.dashboard', icon: LayoutDashboard },
+  { href: '/customers', key: 'nav.customers', icon: Users },
+  { href: '/quotations', key: 'nav.quotations', icon: FileText },
+  { href: '/follow-ups', key: 'nav.follow_ups', icon: Clock },
+  { href: '/pipeline', key: 'nav.pipeline', icon: Kanban },
+  { href: '/analytics', key: 'nav.analytics', icon: BarChart3 },
+  { href: '/templates', key: 'nav.templates', icon: MessageSquare },
+  { href: '/team', key: 'nav.team', icon: UserPlus },
+  { href: '/billing', key: 'nav.billing', icon: CreditCard },
+  { href: '/settings', key: 'nav.settings', icon: Settings },
 ]
 
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -32,6 +33,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter()
   const supabase = createClient()
   const { theme, toggle } = useTheme()
+  const { t, locale, setLocale } = useLocale()
 
   async function handleLogout() {
     await supabase.auth.signOut()
@@ -39,12 +41,15 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
     router.refresh()
   }
 
+  const btnClass = "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200"
+
   return (
     <>
       {open && <div className="fixed inset-0 z-40 bg-black/50 lg:hidden" onClick={onClose} />}
       <aside className={cn(
-        'fixed inset-y-0 left-0 z-50 flex w-64 flex-col border-r border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0 dark:border-gray-700 dark:bg-gray-900',
-        open ? 'translate-x-0' : '-translate-x-full'
+        'fixed inset-y-0 z-50 flex w-64 flex-col border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0 dark:border-gray-700 dark:bg-gray-900',
+        locale === 'ar' ? 'right-0 border-l rtl:translate-x-full ltr:-translate-x-full' : 'left-0 border-r',
+        open ? '!translate-x-0' : locale === 'ar' ? 'translate-x-full' : '-translate-x-full'
       )}>
         <div className="flex h-16 items-center justify-between border-b border-gray-200 px-6 dark:border-gray-700">
           <Link href="/dashboard" className="flex items-center gap-2">
@@ -75,7 +80,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
                   )}
                 >
                   <item.icon className="h-5 w-5" />
-                  {item.label}
+                  {t(item.key)}
                 </Link>
               )
             })}
@@ -83,19 +88,17 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
         </nav>
 
         <div className="border-t border-gray-200 p-3 dark:border-gray-700">
-          <button
-            onClick={toggle}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200"
-          >
+          <button onClick={toggle} className={btnClass}>
             {theme === 'dark' ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-            {theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
+            {theme === 'dark' ? t('nav.light_mode') : t('nav.dark_mode')}
           </button>
-          <button
-            onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-200"
-          >
+          <button onClick={() => setLocale(locale === 'en' ? 'ar' : 'en')} className={btnClass}>
+            <Languages className="h-5 w-5" />
+            {t('nav.language')}
+          </button>
+          <button onClick={handleLogout} className={btnClass}>
             <LogOut className="h-5 w-5" />
-            Log Out
+            {t('nav.logout')}
           </button>
         </div>
       </aside>
